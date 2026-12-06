@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Scout listener Host check**: when bound to a loopback address, the listener now answers only `127.0.0.1`, `localhost`, and `[::1]` Host names (any port) and returns `403` otherwise, matching `serve`, so DNS rebinding cannot reach it. It is not applied with `--host 0.0.0.0`. CORS stays open on purpose for bookmarklet-style clients (documented in the Scout page), and `GET /healthz` now returns only `ok`, `name`, `mention`, `version`, and `pending`.
 
 ### Fixed
+- **Config errors say what is wrong**: when `axiom/config.json` exists but is invalid (bad JSON, missing fields, missing API key), commands no longer claim "not configured". They name the file and the problem. The explanation never includes values from the file, and JSON parse errors are reduced to "not valid JSON" because Node quotes part of the source in them.
 - **Scout no longer fails an item because the wiki was busy**: if another process took the compilation lock between Scout's check and the ingest, the item was marked `failed` for good. It now goes back to `queued` (without costing an attempt), the drain stops for this pass, and a status line says so. A busy wiki is reported as `busy` with a reason.
 - **Scout recovers items left `running` by a crashed drain**: a drain that was killed after starting an item left it `running` forever. Each drain, while it holds the drain lock, now requeues `running` items older than 15 minutes (`SCOUT_STALE_RUNNING_MS`) and reports it.
 

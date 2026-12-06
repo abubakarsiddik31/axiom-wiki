@@ -1,6 +1,6 @@
 import { Command } from 'commander'
 import path from 'path'
-import { hasConfig } from '../src/config/index.js'
+import { hasConfig, getLocalConfigError, missingConfigMessage } from '../src/config/index.js'
 import { renderApp } from '../src/cli/index.js'
 import { startMcpServer } from '../src/mcp/server.js'
 import { VERSION } from '../src/version.js'
@@ -12,7 +12,7 @@ import { startServer } from '../src/server/index.js'
 
 function requireConfig() {
   if (!hasConfig()) {
-    console.error('Axiom Wiki is not configured. Run: axiom-wiki init')
+    console.error(missingConfigMessage())
     process.exit(1)
   }
 }
@@ -901,6 +901,9 @@ program
 program.action(() => {
   if (hasConfig()) {
     renderApp({ name: 'home' })
+  } else if (getLocalConfigError()) {
+    console.error(missingConfigMessage())
+    process.exit(1)
   } else {
     console.log('Welcome to Axiom Wiki.')
     console.log('Run axiom-wiki init to get started.')

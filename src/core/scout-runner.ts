@@ -19,7 +19,13 @@ import {
   scoutToken,
   writeScoutHeartbeat,
   loadScoutItems,
+  findScoutItem,
+  pendingNoteSyncs,
+  requeueScoutItem,
+  scoutDrainActive,
+  shareMetaFromBody,
   type ScoutDrainResult,
+  type ScoutItem,
 } from './scout.js'
 
 /**
@@ -55,6 +61,12 @@ export interface ScoutRunnerOptions {
   pollMs?: number
   onStatus?: (line: string) => void
   onDrain?: (result: ScoutDrainResult) => void
+  /**
+   * Base URL of the Axiom web UI, when this process knows it (`serve --scout`).
+   * Done items then carry `result.webUrl`. A function is accepted because the
+   * web server learns its port after it starts listening.
+   */
+  webUrl?: string | (() => string | undefined)
 }
 
 export interface ScoutRunnerInfo {
@@ -77,6 +89,9 @@ function lanAddress(): string | null {
 }
 
 const MAX_BODY_BYTES = 1_000_000
+/** Most ids one `GET /queue?ids=` call answers for. */
+export const MAX_QUEUE_IDS = 50
+const ITEM_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
 
 export class ScoutRunner {
   readonly config: AxiomConfig
@@ -86,6 +101,7 @@ export class ScoutRunner {
   private draining: Promise<ScoutDrainResult> | null = null
   private startedAt = new Date().toISOString()
   private info: ScoutRunnerInfo | null = null
+  private lastHeartbeatAt: string | null = null
 
   constructor(config: AxiomConfig, options: ScoutRunnerOptions = {}) {
     this.config = config
@@ -188,14 +204,31 @@ export class ScoutRunner {
     return this.draining
   }
 
+  private webBase(): string | undefined {
+    const value = typeof this.options.webUrl === 'function' ? this.options.webUrl() : this.options.webUrl
+    return value ? value.replace(/\/+$/, '') : undefined
+  }
+
+  /** Item JSON for clients: the public view plus a page link when the web UI's address is known. */
+  private describe(item: ScoutItem): ReturnType<typeof publicScoutItem> & { result?: ScoutItem['result'] & { webUrl?: string } } {
+    const view = publicScoutItem(item)
+    const base = this.webBase()
+    const result = view.result
+    const pageId = result?.notePages?.[0] ?? result?.pages?.find((id) => id.startsWith('sources/')) ?? result?.pages?.[0]
+    if (!base || !result || !pageId) return view
+    const encoded = pageId.split('/').map(encodeURIComponent).join('/')
+    return { ...view, result: { ...result, webUrl: `${base}/page/${encoded}` } }
+  }
+
   private heartbeat(): void {
     if (!this.info) return
+    this.lastHeartbeatAt = new Date().toISOString()
     writeScoutHeartbeat(this.config.wikiDir, {
       pid: process.pid,
       host: this.info.host,
       port: this.info.port,
       startedAt: this.startedAt,
-      heartbeatAt: new Date().toISOString(),
+      heartbeatAt: this.lastHeartbeatAt,
       ...(this.info.lanUrl ? { lanUrl: this.info.lanUrl } : {}),
     })
   }
@@ -207,7 +240,8 @@ export class ScoutRunner {
     } catch {
       /* an unreadable drop stays put for the next pass */
     }
-    if (scoutSummary(this.config.wikiDir).pending === 0) return
+    // Notes that a later share added to an already-compiled item also need a pass.
+    if (scoutSummary(this.config.wikiDir).pending === 0 && pendingNoteSyncs(this.config.wikiDir) === 0) return
     await this.drainNow()
   }
 
@@ -256,8 +290,12 @@ export class ScoutRunner {
         `${SCOUT_NAME} — always-on intake for Axiom Wiki`,
         '',
         'POST /share   {"url": "https://…", "tags": ["read-later"], "note": "why" }',
+        '              optional: "title", "capturedAt" (ISO), "anchor": {"kind":"time","seconds":754}',
         'POST /text    {"text": "a pasted thread #tag @scout"}',
-        'GET  /queue?token=…',
+        'GET  /queue?token=…            (&ids=a,b,c for just those items)',
+        'GET  /items/:id',
+        'POST /items/:id/retry',
+        'GET  /status                   (full detail with the token, {ok, version} without)',
         'GET  /healthz',
         '',
         'Every request except /healthz needs the token from scout/token.',
@@ -269,20 +307,98 @@ export class ScoutRunner {
       return
     }
 
-    if (!authorize(req, url, token)) {
+    const authorized = authorize(req, url, token)
+
+    // Readable by any page (CORS is open), so an unauthenticated call learns
+    // only what /healthz already says. The detail needs the token.
+    if (req.method === 'GET' && url.pathname === '/status') {
+      if (!authorized) {
+        send(200, { ok: true, version: VERSION })
+        return
+      }
+      const wikiDir = this.config.wikiDir
+      const draining = this.draining !== null || scoutDrainActive(wikiDir)
+      const running = draining ? loadScoutItems(wikiDir).filter((item) => item.status === 'running').at(-1) : undefined
+      send(200, {
+        ok: true,
+        version: VERSION,
+        worker: {
+          pid: process.pid,
+          ...(this.lastHeartbeatAt ? { heartbeatAt: this.lastHeartbeatAt } : {}),
+          ingest: this.options.ingest !== false,
+        },
+        draining,
+        current: running
+          ? { id: running.id, phase: running.phase ?? null, message: running.message ?? null }
+          : null,
+        summary: scoutSummary(wikiDir),
+      })
+      return
+    }
+
+    if (!authorized) {
       send(401, { error: 'Missing or invalid Scout token.' })
       return
     }
 
     if (req.method === 'GET' && url.pathname === '/queue') {
       const summary = scoutSummary(this.config.wikiDir)
+      const idsParam = url.searchParams.get('ids')
+      if (idsParam !== null) {
+        const requested = [...new Set(idsParam.split(',').map((id) => id.trim()).filter(Boolean))]
+        const ids = requested.slice(0, MAX_QUEUE_IDS)
+        const byId = new Map(loadScoutItems(this.config.wikiDir).map((item) => [item.id, item]))
+        const items = ids.flatMap((id) => {
+          const item = byId.get(id)
+          return item ? [this.describe(item)] : []
+        })
+        send(200, {
+          summary,
+          items,
+          missing: ids.filter((id) => !byId.has(id)),
+          ...(requested.length > ids.length ? { capped: MAX_QUEUE_IDS } : {}),
+        })
+        return
+      }
       const limit = Math.min(Math.max(Number(url.searchParams.get('limit') ?? 50) || 50, 1), 200)
       const items = loadScoutItems(this.config.wikiDir)
         .slice(-limit)
         .reverse()
-        .map(publicScoutItem)
+        .map((item) => this.describe(item))
       send(200, { summary, items })
       return
+    }
+
+    const itemRoute = /^\/items\/([^/]+?)(\/retry)?$/.exec(url.pathname)
+    if (itemRoute) {
+      let id = ''
+      try {
+        id = decodeURIComponent(itemRoute[1] as string)
+      } catch {
+        /* an undecodable id matches nothing */
+      }
+      const retry = Boolean(itemRoute[2])
+      if ((!retry && req.method === 'GET') || (retry && req.method === 'POST')) {
+        const item = ITEM_ID_RE.test(id) ? findScoutItem(this.config.wikiDir, id) : null
+        if (!item) {
+          send(404, { error: `No Scout item “${id.slice(0, 80)}”.` })
+          return
+        }
+        if (!retry) {
+          send(200, { item: this.describe(item) })
+          return
+        }
+        if (item.status === 'running' || item.status === 'done') {
+          send(409, { error: `A ${item.status} item cannot be retried.`, item: this.describe(item) })
+          return
+        }
+        const requeued = item.status === 'queued' ? item : requeueScoutItem(this.config.wikiDir, id)
+        send(202, { ok: true, item: this.describe(requeued ?? item), summary: scoutSummary(this.config.wikiDir) })
+        setImmediate(() => {
+          void this.drainNow().catch(() => {})
+        })
+        return
+      }
     }
 
     if (req.method === 'POST' && (url.pathname === '/share' || url.pathname === '/text')) {
@@ -295,21 +411,23 @@ export class ScoutRunner {
       }
 
       try {
+        const meta = shareMetaFromBody(body)
         const input =
           url.pathname === '/text'
-            ? { text: stringField(body, 'text'), tags: tagField(body['tags']), note: stringField(body, 'note'), source: 'text' }
+            ? { text: stringField(body, 'text'), tags: tagField(body['tags']), note: stringField(body, 'note'), source: 'text', ...meta }
             : {
                 url: stringField(body, 'url'),
                 text: stringField(body, 'text'),
                 tags: tagField(body['tags']),
                 note: stringField(body, 'note'),
                 source: 'share',
+                ...meta,
               }
         const outcome = queueShare(this.config.wikiDir, input)
         send(202, {
           ok: true,
-          added: outcome.added.map(publicScoutItem),
-          duplicates: outcome.duplicates.map(publicScoutItem),
+          added: outcome.added.map((item) => this.describe(item)),
+          duplicates: outcome.duplicates.map((item) => this.describe(item)),
           parsed: outcome.parsed,
           summary: scoutSummary(this.config.wikiDir),
         })

@@ -336,10 +336,12 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
     })
 
     let scout: ScoutRunner | null = null
+    let webUrl: string | undefined
     if (options.scout) {
       scout = new ScoutRunner(config, {
         port: options.scoutPort ?? 1719,
         host: '127.0.0.1',
+        webUrl: () => webUrl,
         onStatus: quiet ? undefined : (line) => console.log(`[scout] ${line}`),
       })
       options.onScoutState?.({ state: 'starting' })
@@ -365,6 +367,7 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
       const addr = server.address()
       const actualPort = typeof addr === 'object' && addr ? addr.port : port
       const url = `http://${host === '0.0.0.0' ? 'localhost' : host}:${actualPort}`
+      webUrl = url
       if (!quiet) {
         const mode = webDir ? 'web UI' : 'read-only fallback UI'
         const write = allowWrite ? ' · write enabled' : ' · read-only'

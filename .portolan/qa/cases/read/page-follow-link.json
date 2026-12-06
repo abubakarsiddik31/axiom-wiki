@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "read/page-follow-link",
+  "title": "A wiki-link in the body navigates to the target page",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/page/concepts/raft-consensus",
+    "/page/concepts/quorum"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/page/concepts/raft-consensus"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "link",
+        "name": "concepts/quorum"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/page/concepts/quorum$"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Quorum"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:30.785Z",
+  "verifyRuns": 3,
+  "verifiedSha": "cc5b9bc81f2e49734d232574d4342714d66bc5edb0c9a7a2c043e1aabe9d1c00"
+}

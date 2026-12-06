@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "write/inbox-capture-promote",
+  "title": "Capture an inbox note, then promote it into concepts",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/inbox",
+    "/page/concepts/*"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "capture and inbox/promote have no verified ops yet"
+  },
+  "steps": [
+    {
+      "goto": "/inbox"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "Note"
+      },
+      "value": "Vector clocks and hybrid logical clocks deserve a comparison page."
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "Title (optional)"
+      },
+      "value": "E2E Captured Note"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "CAPTURE"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Captured “E2E Captured Note”."
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "link",
+        "name": "E2E Captured Note"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "PROMOTE"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Promoted to concepts/e2e-captured-note."
+    },
+    {
+      "goto": "/page/concepts/e2e-captured-note"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "E2E Captured Note"
+      }
+    }
+  ]
+}

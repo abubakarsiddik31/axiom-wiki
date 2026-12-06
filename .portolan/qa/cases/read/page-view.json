@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "read/page-view",
+  "title": "A page renders its markdown and lists backlinks",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [
+    "smoke"
+  ],
+  "touches": [],
+  "routes": [
+    "/page/concepts/raft-consensus"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/page/concepts/raft-consensus"
+    },
+    {
+      "await": "text",
+      "contains": "Linked from"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Raft Consensus"
+      }
+    },
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Safety"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "concepts/quorum"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "Paxos",
+        "ctx": "Linked from"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "etcd",
+        "ctx": "Linked from"
+      }
+    },
+    {
+      "text": {
+        "contains": "committed"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:38.494Z",
+  "verifyRuns": 3,
+  "verifiedSha": "eb2fa387f6bd31c31d2418c781917a1da920d697a996f4195215022812472f5c"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "read/pages-pagination",
+  "title": "Pages list shows the first 100 of 122 and pages forward and back",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [
+    "smoke"
+  ],
+  "touches": [],
+  "routes": [
+    "/pages"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/pages"
+    },
+    {
+      "await": "text",
+      "contains": "1–100 OF 122"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "NEXT"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "101–122 OF 122"
+    },
+    {
+      "await": "url",
+      "pattern": "/pages\\?cursor=100"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "PREV"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "1–100 OF 122"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "All pages"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:46:08.133Z",
+  "verifyRuns": 3,
+  "verifiedSha": "aa0b62d341e7613f89f4483dedaa758b806cbb36ea0cf677249fd3cecf378c38"
+}

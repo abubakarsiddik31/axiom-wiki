@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "read/settings",
+  "title": "Settings page loads (nothing is saved)",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/settings"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/settings"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "Runtime configuration"
+      }
+    },
+    {
+      "text": {
+        "contains": "ollama"
+      }
+    },
+    {
+      "text": {
+        "contains": "Reranker"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:46:26.179Z",
+  "verifyRuns": 3,
+  "verifiedSha": "be9b86f6afbac773dea090bcf5f49e9b39d035da1eeda6870d45617b2d847e0d"
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "write/page-delete-restore",
+  "title": "Delete a page, then restore it from history",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/page/analyses/weekly-note-090",
+    "/history/analyses/weekly-note-090"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "page/delete and page/restore have no verified ops yet"
+  },
+  "steps": [
+    {
+      "goto": "/page/analyses/weekly-note-090"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "DELETE PAGE"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "CONFIRM DELETE"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/pages$"
+    },
+    {
+      "goto": "/history/analyses/weekly-note-090"
+    },
+    {
+      "await": "text",
+      "contains": "Seed fixture wiki"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name_re": "^Seed fixture wiki"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "RESTORE THIS VERSION"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/page/analyses/weekly-note-090$"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Weekly Note 090"
+      }
+    }
+  ]
+}

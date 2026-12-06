@@ -215,6 +215,8 @@ All routes need the token (header `X-Scout-Token`, `Authorization: Bearer`, or `
 
 ### Pairing a browser extension
 
+The repository ships one: see the [Chrome extension](/guides/chrome-extension) guide. The steps below are the contract it follows, for anyone building another client.
+
 1. Show the user `scout/token` once (the web **Scout** page shows it in write mode) and store it in the extension.
 2. Probe `GET /status` without a token to learn the listener is up and its version; call it with the token to learn the token is accepted (the response then has `worker`).
 3. Capture with `POST /share` and remember each returned `id` (look in both `added` and `duplicates`). Send the transcript or article text you already read as [`content`](#content-from-a-browser-extension) so the server does not have to fetch it.

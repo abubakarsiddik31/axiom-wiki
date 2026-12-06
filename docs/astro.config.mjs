@@ -35,6 +35,7 @@ export default defineConfig({
             { label: 'Revisit', slug: 'guides/revisit' },
             { label: 'Obsidian', slug: 'guides/obsidian' },
             { label: 'Desktop app (experimental)', slug: 'guides/desktop' },
+            { label: 'Chrome extension', slug: 'guides/chrome-extension' },
             {
               label: 'Migration',
               items: [

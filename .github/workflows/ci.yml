@@ -31,5 +31,11 @@ jobs:
       - name: Type check desktop
         run: pnpm typecheck:desktop
 
+      # Types and bundling only: no browser is needed.
+      - name: Type check and build extension
+        run: |
+          pnpm typecheck:extension
+          pnpm build:extension
+
       - name: Test
         run: pnpm test

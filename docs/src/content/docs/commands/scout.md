@@ -121,6 +121,54 @@ Unknown JSON fields are still ignored. When the link is a YouTube URL with `?t=`
 
 The dedupe key is unchanged (one item per video or URL), but a repeat share is no longer silently dropped. Its note and anchor are appended to the existing item (up to 50 entries, no exact duplicates) and the item is returned under `duplicates` with the same shape, now showing the merged `meta`. If the item is already compiled, the next drain rewrites its `## My notes` block under the compilation lock and logs a `maintain | scout notes added to …` line; if the wiki is busy the entries wait on the item and are written on a later pass. Nothing is re-ingested.
 
+## Content from a browser extension
+
+A browser extension runs in your signed-in browser, so it can read things the server cannot: a YouTube transcript that `yt-dlp` gets bot-checked or rate-limited on, a login-walled article, or a page on `localhost` or your intranet (which the server refuses to fetch). `POST /share` therefore accepts an optional `content` object next to the usual fields, and Scout uses it instead of fetching anything.
+
+```json
+{
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "note": "the chorus",
+  "content": {
+    "kind": "transcript",
+    "title": "Never Gonna Give You Up",
+    "channel": "Rick Astley",
+    "durationSeconds": 213,
+    "language": "en",
+    "automatic": true,
+    "segments": [
+      { "startMs": 0, "text": "We're no strangers to love" },
+      { "startMs": 4000, "text": "You know the rules and so do I" }
+    ]
+  }
+}
+```
+
+| Field | Rule |
+|---|---|
+| `kind` | `"transcript"` or `"article"`. Anything else is `400`. |
+| `title` | Optional. Up to 300 characters (longer is truncated); newlines collapse to spaces. |
+| `channel`, `language`, `durationSeconds`, `automatic` | Optional, transcript only. `channel` is truncated at 200 characters; `language` keeps letters, digits, `-` and `_` (35 at most); `durationSeconds` is a non-negative number; `automatic` is a boolean. A wrong type is `400`. |
+| `segments` | Transcript cues, `[{ "startMs": <number>, "text": <string> }]`. At most 20,000 cues; `startMs` must be a finite, non-negative number; `text` must be a string. A bad entry is `400` and names its index. |
+| `markdown` | The article body. For a transcript it is accepted as plain text when `segments` is absent (it is then written without timestamps). Ignored when a transcript has `segments`. |
+
+A transcript needs `segments` or `markdown`; an article needs `markdown`. All the text together (every cue, or the body) is limited to 2,000,000 characters, and more is rejected with `400`. `content` only works together with a `url` (http or https); `content` with no `url`, or text that merely contains a link, is `400`. `POST /text` ignores `content`.
+
+`POST /share` accepts a JSON body of up to **8 MB** so a long transcript fits. Every other route keeps the 1 MB limit. A body over the limit is answered with `400` and nothing is queued.
+
+### What Scout does with it
+
+- **The queue stays small.** The payload is not written to `scout/queue.jsonl`. It is stored atomically (mode `0600`) at `scout/payloads/<itemId>.json`, and the item carries only `hasContent: true` and `contentKind`. The API never returns the content, only those two fields.
+- **No fetch at all.** When the drain reaches an item with a payload it writes the `raw/` file itself and does not call `yt-dlp`, readability or the network. A YouTube transcript uses the same layout as a server-side clip, with timestamped paragraphs, and reuses a transcript for the same video that is already in `raw/`. Anything else uses the clipped-article shape (`title`, `source_url`, `clipped_at`, then the Markdown). Both add `source_origin: extension` to the frontmatter. A transcript shared for a link that is not a YouTube video is written as timestamped text in the article shape.
+- **Progress.** Because nothing is fetched, the item goes straight to `compiling`; there is no `fetching` or `transcribing` phase. Your note, timestamp and anchors still reach ingest and the `## My notes` block exactly as before.
+- **Missing payload.** If the payload file is missing or unreadable at drain time, Scout falls back to the normal server-side clip and says so in the item's `message` (`Shared content was not available; fetching from the web`).
+- **Cleanup.** The payload is deleted when the item is `done`, removed, or cleared. A failed item keeps it so a retry does not need the extension again. At the start of each drain, payloads older than 7 days whose item is gone, done or skipped are deleted.
+- **Sharing again.** A repeat share of an item that already has content keeps the first payload (a compiled page is never rebuilt from a later share; the note and timestamp are still merged). A queued item that had no content takes the content from a later share. A repeat share of a `failed` item with new `content` replaces the payload and queues the item again.
+
+### Security of client content
+
+Content is untrusted text from the network, like a clipped page. It is written into `raw/` and read by the ingest model, and wiki pages are only ever rendered through the sanitizing Markdown renderer. Titles, channels and languages are reduced to one line before they reach the file, frontmatter is produced by the YAML writer (a title containing `---` or newlines cannot add keys or end the block), and the item id is validated as `scout_<hex>` before it becomes a path. The token and the loopback Host check apply to `/share` as before.
+
 ## Item shape
 
 Every item returned by the API (`/queue`, `/items/:id`, the `/share` response, the web page) looks like this:
@@ -148,6 +196,7 @@ Every item returned by the API (`/queue`, `/items/:id`, the `/share` response, t
 
 - `status` is `queued`, `running`, `done`, `failed`, or `skipped`.
 - `phase` is set while an item is queued or running: `fetching`, `transcribing` (YouTube), `compiling`, `indexing`, or `waiting`. It is cleared when the item finishes. `message` is the last human-readable line: the current step, `waiting for another job` when the wiki is busy, or the failure reason on a `failed` item (the same text as `lastError`).
+- `hasContent` and `contentKind` appear when the share carried [client content](#content-from-a-browser-extension). They stay on the item after it is done, even though the payload itself has been deleted.
 - `result.webUrl` is added only when the listener runs inside `serve --scout`, which knows the web address. A standalone `axiom-wiki scout` returns page ids in `result.pages` and no link.
 - Progress is stored as `progress` events in `scout/queue.jsonl`, next to `annotate` and `notes` events. Older readers ignore event types they do not know.
 
@@ -161,14 +210,14 @@ All routes need the token (header `X-Scout-Token`, `Authorization: Bearer`, or `
 | `GET /items/:id` | `{ item }`, or `404` for an unknown or malformed id. |
 | `GET /queue?ids=a,b,c` | `{ summary, items, missing }` for just those ids, in request order. At most 50 ids are looked up; if you send more, the response has `capped: 50`. Without `ids`, the usual newest-first list (`?limit=`, up to 200). |
 | `POST /items/:id/retry` | Requeues a `failed` or `skipped` item and starts a drain (`202`). `404` for an unknown id, `409` for a `running` or `done` item. A `queued` item is returned unchanged. |
-| `POST /share`, `POST /text` | As above. `400` with an `error` message for an invalid `anchor`, `capturedAt` or `title`. |
+| `POST /share`, `POST /text` | As above. `400` with an `error` message for an invalid `anchor`, `capturedAt`, `title` or (on `/share`) `content`. `/share` accepts up to 8 MB, `/text` 1 MB. |
 | `POST /drain` | Drain now. |
 
 ### Pairing a browser extension
 
 1. Show the user `scout/token` once (the web **Scout** page shows it in write mode) and store it in the extension.
 2. Probe `GET /status` without a token to learn the listener is up and its version; call it with the token to learn the token is accepted (the response then has `worker`).
-3. Capture with `POST /share` and remember each returned `id` (look in both `added` and `duplicates`).
+3. Capture with `POST /share` and remember each returned `id` (look in both `added` and `duplicates`). Send the transcript or article text you already read as [`content`](#content-from-a-browser-extension) so the server does not have to fetch it.
 4. Poll `GET /queue?ids=<remembered ids>` every 2 to 5 seconds while any item is `queued` or `running`, and stop when all are `done`, `failed` or `skipped`. Use `phase` and `message` for the label, `result.webUrl` for an "open in wiki" link, and `POST /items/:id/retry` for a failed item.
 5. Treat a connection error from `/status` as "Scout is not running": the queue is durable, but nothing drains until the listener (or `axiom-wiki scout --once`) runs.
 
@@ -186,7 +235,7 @@ Processed files move to `scout/processed/`. A drop is already an explicit hand-o
 
 Agents get two tools:
 
-- `scout_share` — `{ url?, text?, tags?, note?, title?, capturedAt?, anchor? }` queues a hand-off (see [Notes, titles and timestamps](#notes-titles-and-timestamps)).
+- `scout_share` — `{ url?, text?, tags?, note?, title?, capturedAt?, anchor? }` (no `content`; that is for the HTTP listener) queues a hand-off (see [Notes, titles and timestamps](#notes-titles-and-timestamps)).
 - `scout_queue` — returns the queue summary and recent items.
 
 They are available to the wiki agent (`axiom-wiki query`) and to any MCP client connected with `axiom-wiki mcp`. An agent that finds something worth keeping can hand it over without blocking its own turn.
@@ -205,6 +254,7 @@ An item is marked `running` before its work starts. If the process is killed mid
 - **Host check.** When the listener is bound to a loopback address (the default), it only answers requests whose `Host` header is `127.0.0.1`, `localhost`, or `[::1]` (any port) and returns `403` for anything else. This closes DNS rebinding, where a hostile web page re-points its own domain at `127.0.0.1` to reach a local service. With `--host 0.0.0.0` the check is off, because a phone reaches the listener by its LAN address.
 - **CORS stays open.** Responses carry `Access-Control-Allow-Origin: *`. A bookmarklet or browser extension runs on whatever page you are reading, so there is no fixed origin to allow, and tightening it would break those clients. It is safe because nothing is ambient: no cookies are used, and a page without the token can queue nothing and read nothing but `/healthz`. Native clients (Shortcuts, `curl`) are not subject to CORS at all.
 - **`/healthz` and `/status`.** Because any page can read them, `/healthz` returns only `{ ok, name, mention, version, pending }` and an unauthenticated `/status` only `{ ok, version }`. Worker, queue and item detail need the token.
+- **Client content is untrusted text.** See [Security of client content](#security-of-client-content): bounded size, stored outside the queue, never returned by the API, and serialized safely into `raw/`.
 - **Notes are untrusted text.** They are escaped before they reach a wiki page (see above) and are labelled as commentary in the ingest prompt.
 
 ## Related

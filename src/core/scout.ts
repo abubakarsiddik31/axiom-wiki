@@ -13,6 +13,16 @@ import { commitPaths } from './git.js'
 import { appendLog, updateIndex, updateMOC } from './wiki.js'
 import { indexWikiPage, persistOrama } from './indexing.js'
 import { parseYouTubeUrl } from './youtube.js'
+import {
+  deletePayload,
+  normalizeContent,
+  readPayload,
+  sweepOrphanPayloads,
+  writeContentRawFile,
+  writePayload,
+  type ScoutContent,
+  type ScoutContentKind,
+} from './scout-content.js'
 
 /**
  * Scout — the always-on intake agent.
@@ -134,6 +144,13 @@ export interface ScoutItem {
   /** Last human-readable line: the current step, why it is waiting, or why it failed. */
   message?: string
   meta?: ScoutMeta
+  /**
+   * The share carried client-supplied content (see `scout-content.ts`). The
+   * payload lives in `scout/payloads/<id>.json`, never on the item, and is
+   * deleted once the item is done.
+   */
+  hasContent?: boolean
+  contentKind?: ScoutContentKind
   result?: ScoutResult
 }
 
@@ -163,6 +180,8 @@ export interface ScoutShareInput {
   capturedAt?: string
   /** Position inside the primary link. A YouTube `?t=` is used when this is absent. */
   anchor?: ScoutAnchor
+  /** Text the sharer already extracted. Needs `url`; stored outside the queue. */
+  content?: ScoutContent
 }
 
 export interface ScoutShareOutcome {
@@ -194,6 +213,8 @@ export type ScoutEvent =
   | { type: 'annotate'; at: string; id: string; entries?: ScoutEntry[]; title?: string }
   // The item's `## My notes` block was written to its pages.
   | { type: 'notes'; at: string; id: string; applied: number; pages?: string[] }
+  // A later share attached client-supplied content (the payload is stored beside the queue).
+  | { type: 'content'; at: string; id: string; kind: ScoutContentKind }
 
 export interface ScoutSummary {
   name: string
@@ -433,7 +454,20 @@ function newItem(input: {
 }
 
 /** Builds the queue items a share should produce, without touching disk. */
-export function buildShareItems(input: ScoutShareInput, at = new Date().toISOString()): ParsedShare & { items: ScoutItem[] } {
+export function buildShareItems(
+  input: ScoutShareInput,
+  at = new Date().toISOString(),
+): ParsedShare & { items: ScoutItem[]; content?: ScoutContent } {
+  let content: ScoutContent | undefined
+  if (input.content !== undefined) {
+    content = normalizeContent(input.content)
+    if (!input.url) fail('“content” needs a “url” to attach to.')
+    try {
+      normalizeUrl(input.url)
+    } catch {
+      fail('“url” must be an http(s) link when “content” is sent.')
+    }
+  }
   const explicitText = input.text ?? ''
   const parsed = parseShareText(explicitText)
   const title = input.title === undefined ? undefined : normalizeTitle(input.title)
@@ -516,7 +550,14 @@ export function buildShareItems(input: ScoutShareInput, at = new Date().toISOStr
     )
   }
 
-  return { ...parsed, urls, tags, items }
+  // `input.url` is the first candidate, so the content belongs to the first item.
+  if (content && items[0]?.kind === 'url') {
+    items[0] = { ...items[0], hasContent: true, contentKind: content.kind }
+  } else {
+    content = undefined
+  }
+
+  return { ...parsed, urls, tags, items, ...(content ? { content } : {}) }
 }
 
 // ── Event log ─────────────────────────────────────────────────────────────
@@ -615,6 +656,11 @@ export function reduceScoutEvents(events: ScoutEvent[]): ScoutItem[] {
         notesApplied: event.applied,
         ...(event.pages ? { notePages: event.pages } : {}),
       }
+    } else if (event.type === 'content') {
+      if (event.kind === 'transcript' || event.kind === 'article') {
+        item.hasContent = true
+        item.contentKind = event.kind
+      }
     } else if (event.type === 'remove') {
       items.delete(event.id)
     }
@@ -703,11 +749,14 @@ export function queueShare(
   for (const item of built.items) {
     const match = existing.get(item.key)
     const incoming = item.meta?.entries ?? []
+    // Only the primary link carries the payload.
+    const content = item.hasContent ? built.content : undefined
     if (match && match.status !== 'failed' && match.status !== 'skipped') {
       // The same thing again: keep the single item, but never lose what the
       // user said this time (a new timestamp, a new note).
       const merged = mergeEntries(match.meta?.entries ?? [], incoming)
       const title = !match.meta?.title ? item.meta?.title : undefined
+      let updated: ScoutItem = match
       if (merged.added.length > 0 || title) {
         appendScoutEvent(wikiDir, {
           type: 'annotate',
@@ -716,19 +765,25 @@ export function queueShare(
           ...(merged.added.length > 0 ? { entries: merged.added } : {}),
           ...(title ? { title } : {}),
         })
-        const updated: ScoutItem = {
-          ...match,
+        updated = {
+          ...updated,
           meta: {
             ...match.meta,
             ...(title ? { title } : {}),
             ...(merged.entries.length > 0 ? { entries: merged.entries } : {}),
           },
         }
-        existing.set(item.key, updated)
-        duplicates.push(updated)
-      } else {
-        duplicates.push(match)
       }
+      // The first payload wins: a done item's page is never rebuilt from a later
+      // share, and a running one may be reading its payload right now. A queued
+      // item with no content yet can still take it.
+      if (content && match.status === 'queued' && !match.hasContent) {
+        writePayload(wikiDir, match.id, content)
+        appendScoutEvent(wikiDir, { type: 'content', at: item.addedAt, id: match.id, kind: content.kind })
+        updated = { ...updated, hasContent: true, contentKind: content.kind }
+      }
+      if (updated !== match) existing.set(item.key, updated)
+      duplicates.push(updated)
       continue
     }
     if (match) {
@@ -741,6 +796,8 @@ export function queueShare(
         ...(item.meta?.capturedAt ? { capturedAt: item.meta.capturedAt } : {}),
         ...(entries.length > 0 ? { entries } : {}),
       }
+      // New content replaces the old payload; without it the retry keeps what it had.
+      if (content) writePayload(wikiDir, match.id, content)
       const retried: ScoutItem = {
         ...match,
         tags: unique([...match.tags, ...item.tags]),
@@ -751,12 +808,17 @@ export function queueShare(
         lastError: undefined,
         phase: undefined,
         message: undefined,
+        ...(content ? { hasContent: true, contentKind: content.kind } : {}),
         ...(Object.keys(meta).length > 0 ? { meta } : {}),
       }
       appendScoutEvent(wikiDir, { type: 'share', at: item.addedAt, item: retried })
+      existing.set(item.key, retried)
       added.push(retried)
       continue
     }
+    // The payload goes down first: a crash between the two writes leaves an
+    // unreferenced file for the sweep, not an item that promises content it lacks.
+    if (content) writePayload(wikiDir, item.id, content)
     appendScoutEvent(wikiDir, { type: 'share', at: item.addedAt, item })
     existing.set(item.key, item)
     added.push(item)
@@ -780,6 +842,7 @@ export function removeScoutItem(wikiDir: string, id: string): boolean {
   const item = loadScoutItems(wikiDir).find((entry) => entry.id === id)
   if (!item) return false
   appendScoutEvent(wikiDir, { type: 'remove', at: new Date().toISOString(), id })
+  deletePayload(wikiDir, id)
   return true
 }
 
@@ -790,6 +853,7 @@ export function clearFinishedScoutItems(wikiDir: string): number {
   const at = new Date().toISOString()
   for (const item of finished) {
     appendScoutEvent(wikiDir, { type: 'remove', at, id: item.id })
+    deletePayload(wikiDir, item.id)
   }
   return finished.length
 }
@@ -1282,6 +1346,12 @@ export async function drainScout(
 
   try {
     recoverStaleRunning(wikiDir, options.staleRunningMs ?? SCOUT_STALE_RUNNING_MS, status)
+    try {
+      const known = new Map(loadScoutItems(wikiDir).map((entry) => [entry.id, entry.status as string]))
+      sweepOrphanPayloads(wikiDir, (id) => known.get(id))
+    } catch {
+      /* housekeeping must never stop a drain */
+    }
 
     const queued = loadScoutItems(wikiDir).filter((item) => item.status === 'queued').slice(0, limit)
 
@@ -1344,19 +1414,40 @@ export async function drainScout(
         }
 
         if (!item.url) throw new Error('The shared link is missing.')
-        status(`Fetching ${item.url}…`)
-        const isVideo = Boolean(parseYouTubeUrl(item.url))
-        progress(item.id, isVideo ? 'transcribing' : 'fetching', isVideo ? 'Fetching the transcript' : `Fetching ${item.url}`)
-        const clipped = await clipUrl(item.url, config.rawDir, { onStatus: status, restrictNetwork: true })
+        // Content the sharer already read needs no fetch at all: no yt-dlp, no
+        // readability, no network check. A missing or unreadable payload falls
+        // back to the normal server-side clip, and says so.
+        const supplied = item.hasContent ? readPayload(wikiDir, item.id) : null
+        let clipped: { filename: string; title: string; reused?: boolean }
+        if (supplied) {
+          status(`Using the ${supplied.kind} shared with ${item.url}…`)
+          clipped = writeContentRawFile(config.rawDir, {
+            url: item.url,
+            ...(item.meta?.title ? { title: item.meta.title } : {}),
+            content: supplied,
+          })
+        } else {
+          status(`Fetching ${item.url}…`)
+          const isVideo = Boolean(parseYouTubeUrl(item.url))
+          const phase = isVideo ? 'transcribing' : 'fetching'
+          if (item.hasContent) {
+            status('The shared content is missing — fetching from the web instead.')
+            progress(item.id, phase, 'Shared content was not available; fetching from the web')
+          } else {
+            progress(item.id, phase, isVideo ? 'Fetching the transcript' : `Fetching ${item.url}`)
+          }
+          clipped = await clipUrl(item.url, config.rawDir, { onStatus: status, restrictNetwork: true })
+        }
 
         if (options.ingest === false) {
           const outcome: ScoutResult = {
             filename: clipped.filename,
             reused: Boolean(clipped.reused),
             pages: [],
-            message: 'Clipped; ingest disabled.',
+            message: supplied ? 'Saved the shared content; ingest disabled.' : 'Clipped; ingest disabled.',
           }
           appendScoutEvent(wikiDir, { type: 'done', at: new Date().toISOString(), id: item.id, result: outcome })
+          deletePayload(wikiDir, item.id)
           processed.push({ ...running, status: 'done', result: outcome })
           options.invalidate?.()
           continue
@@ -1403,6 +1494,7 @@ export async function drainScout(
           `Scout: ${clipped.title}`,
         )
         appendScoutEvent(wikiDir, { type: 'done', at: new Date().toISOString(), id: item.id, result: outcome })
+        deletePayload(wikiDir, item.id)
         processed.push({ ...running, status: 'done', result: outcome })
         options.invalidate?.()
       } catch (err) {

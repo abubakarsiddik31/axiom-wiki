@@ -122,12 +122,12 @@ function today(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
-function makeFilename(title: string, date: string, ext: string): string {
+export function makeFilename(title: string, date: string, ext: string): string {
   const slug = slugify(title, { lower: true, strict: true }).slice(0, 70)
   return `${slug}-${date}${ext}`
 }
 
-function uniqueFilepath(dir: string, filename: string): string {
+export function uniqueFilepath(dir: string, filename: string): string {
   const ext = path.extname(filename)
   const base = path.basename(filename, ext)
   let candidate = path.join(dir, filename)
@@ -181,7 +181,7 @@ async function checkRobots(url: string, restrictNetwork: boolean): Promise<void>
 }
 
 /** Finds an existing transcript for this video so repeat clips cost nothing. */
-function findExistingTranscript(
+export function findExistingTranscript(
   rawDir: string,
   videoId: string,
 ): { filepath: string; title: string; sizeBytes: number } | null {

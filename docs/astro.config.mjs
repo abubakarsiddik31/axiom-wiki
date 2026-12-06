@@ -33,6 +33,7 @@ export default defineConfig({
             { label: 'Ollama (Offline)', slug: 'guides/ollama' },
             { label: 'MCP Integration', slug: 'guides/mcp' },
             { label: 'Obsidian', slug: 'guides/obsidian' },
+            { label: 'Desktop app (experimental)', slug: 'guides/desktop' },
             {
               label: 'Migration',
               items: [

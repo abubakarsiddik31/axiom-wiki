@@ -2,7 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { AnySchema } from '@modelcontextprotocol/sdk/server/zod-compat.js'
 import { getConfig } from '../config/index.js'
-import { createAxiomTools } from '../agent/tools.js'
+import { createAxiomTools, createRevisitWriteTools } from '../agent/tools.js'
 import { createPlanningTools } from './planning-tools.js'
 import { deriveProjectRoot, loadMapState, getStalePages } from '../core/sync.js'
 import * as wiki from '../core/wiki.js'
@@ -24,7 +24,7 @@ export async function startMcpServer(): Promise<void> {
   const projectRoot = deriveProjectRoot(config.wikiDir)
   const tools = createAxiomTools(config, projectRoot)
   const planningTools = createPlanningTools(config)
-  const allTools = { ...tools, ...planningTools }
+  const allTools = { ...tools, ...planningTools, ...createRevisitWriteTools(config) }
 
   const server = new McpServer(
     { name: 'axiom-wiki', version: '1.0.0' },

@@ -65,6 +65,7 @@ import {
   queueShare,
   removeScoutItem,
   requeueScoutItem,
+  shareMetaFromBody,
   scanScoutDrop,
   scoutSummary,
 } from '../core/scout.js'
@@ -1307,14 +1308,15 @@ export async function handleAction(
   }
 
   if (action === 'scout/share') {
-    const input = {
-      url: stringField(body, 'url'),
-      text: stringField(body, 'text'),
-      tags: stringArrayField(body, 'tags'),
-      note: stringField(body, 'note'),
-      source: stringField(body, 'source') ?? 'api',
-    }
     try {
+      const input = {
+        url: stringField(body, 'url'),
+        text: stringField(body, 'text'),
+        tags: stringArrayField(body, 'tags'),
+        note: stringField(body, 'note'),
+        source: stringField(body, 'source') ?? 'api',
+        ...shareMetaFromBody(body),
+      }
       const outcome = queueShare(config.wikiDir, input)
       deps.invalidate?.()
       return {

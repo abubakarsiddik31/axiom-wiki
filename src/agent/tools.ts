@@ -517,7 +517,17 @@ _Append-only record of key decisions made during development._
       url: z.string().optional().describe('Link to clip and compile into the wiki'),
       text: z.string().optional().describe('A note or pasted thread to file in the inbox'),
       tags: z.array(z.string()).optional().describe('Tags to apply, e.g. ["read-later"]'),
-      note: z.string().optional().describe('Context for the ingest — why this matters'),
+      note: z.string().optional().describe('Your own note on why this matters. It guides the ingest and is kept on the source page under "My notes".'),
+      title: z.string().optional().describe('Title the user saw, for example the browser tab title'),
+      capturedAt: z.string().optional().describe('ISO 8601 time the user captured it'),
+      anchor: z
+        .object({
+          kind: z.literal('time'),
+          seconds: z.number().describe('Seconds into the video; becomes a timestamp link for YouTube'),
+          label: z.string().optional(),
+        })
+        .optional()
+        .describe('A position inside the link, for example the moment in a video the note is about'),
     }),
     execute: async (input) => {
       const outcome = queueShare(wikiDir, { ...input, source: 'agent' })

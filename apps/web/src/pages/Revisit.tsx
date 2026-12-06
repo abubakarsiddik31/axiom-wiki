@@ -357,6 +357,7 @@ export function Revisit() {
                   type="button"
                   onClick={() => void run(() => api.revisitResume(item.id), `${item.title}: resumed.`)}
                   disabled={!writeMode || busy}
+                  aria-label={`Resume ${item.title}`}
                   className="shrink-0 border border-line px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-graphite hover:border-cyan hover:text-cyan disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Resume

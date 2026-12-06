@@ -508,6 +508,7 @@ axiom-wiki serve --allow-write --scout  # run it with the web UI`}
                       type="button"
                       onClick={() => void retry(item.id)}
                       disabled={!writeMode || busy === item.id}
+                      aria-label={`Retry ${item.preview || item.id}`}
                       className="border border-line bg-surface px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-graphite hover:border-cyan hover:text-cyan disabled:opacity-40"
                     >
                       Retry

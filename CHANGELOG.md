@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Scout no longer fails an item because the wiki was busy**: if another process took the compilation lock between Scout's check and the ingest, the item was marked `failed` for good. It now goes back to `queued` (without costing an attempt), the drain stops for this pass, and a status line says so. A busy wiki is reported as `busy` with a reason.
+- **Scout recovers items left `running` by a crashed drain**: a drain that was killed after starting an item left it `running` forever. Each drain, while it holds the drain lock, now requeues `running` items older than 15 minutes (`SCOUT_STALE_RUNNING_MS`) and reports it.
+
 ### Changed
 - **Node.js 22.13 or newer is now required**: `engines.node` was `>=18`, but the shipped dependencies (`@mastra/core`, `jsdom`, `chokidar`, `sanitize-html`) need 22.13 or newer. The README, installation page, and contributing guide now say so. The `axiom-wiki`/`axwiki` binary checks the version before loading anything else and, on an older Node, prints which version it found and where to get a newer one instead of crashing inside a dependency.
 

@@ -6,7 +6,7 @@ import matter from 'gray-matter'
 import type { AxiomConfig } from '../config/index.js'
 import { clipUrl } from './clip.js'
 import { capture } from './inbox.js'
-import { ingest } from './ingest.js'
+import { ingest, LockBusyError } from './ingest.js'
 import { acquireLock, getLockInfo, releaseLock } from './lock.js'
 import { idFromPagePath, pagePathForId } from './page-ops.js'
 import { commitPaths } from './git.js'
@@ -42,6 +42,13 @@ const MAX_ITEMS = 400
 const MAX_EVENTS_BYTES = 2_000_000
 const MAX_TEXT_PREVIEW = 600
 const MAX_NOTE = 4000
+
+/**
+ * A `running` item older than this is assumed to belong to a drain that crashed
+ * or was killed. Recovery only happens while holding the Scout drain lock, so a
+ * live drain can never be requeued out from under itself.
+ */
+export const SCOUT_STALE_RUNNING_MS = 15 * 60 * 1000
 
 const TRACKING_PARAMS = new Set([
   'fbclid',
@@ -124,7 +131,8 @@ export type ScoutEvent =
   | { type: 'done'; at: string; id: string; result?: ScoutResult }
   | { type: 'failed'; at: string; id: string; error: string }
   | { type: 'skip'; at: string; id: string; reason: string }
-  | { type: 'requeue'; at: string; id: string }
+  // `undoAttempt`: the attempt never really ran (the wiki lock was busy), so it does not count.
+  | { type: 'requeue'; at: string; id: string; undoAttempt?: boolean }
   | { type: 'remove'; at: string; id: string }
 
 export interface ScoutSummary {
@@ -395,6 +403,7 @@ export function reduceScoutEvents(events: ScoutEvent[]): ScoutItem[] {
       item.finishedAt = event.at
       item.lastError = event.reason
     } else if (event.type === 'requeue') {
+      if (event.undoAttempt) item.attempts = Math.max(0, item.attempts - 1)
       item.status = 'queued'
       item.finishedAt = undefined
       item.lastError = undefined
@@ -702,6 +711,8 @@ export interface ScoutDrainOptions {
   limit?: number
   onStatus?: (line: string) => void
   signal?: AbortSignal
+  /** Age after which a `running` item is treated as orphaned. Defaults to SCOUT_STALE_RUNNING_MS. */
+  staleRunningMs?: number
   /** Refresh server-side caches after each write. */
   invalidate?: () => void
 }
@@ -773,6 +784,26 @@ function applyScoutTags(wikiDir: string, pageIds: string[], tags: string[]): str
 }
 
 /**
+ * Puts items stuck in `running` back in the queue. A drain that was killed
+ * after writing `start` never writes `done`/`failed`, and nothing else ever
+ * moves the item. Call this only while holding the Scout drain lock.
+ */
+function recoverStaleRunning(wikiDir: string, maxAgeMs: number, status: (line: string) => void): number {
+  const now = Date.now()
+  let recovered = 0
+  for (const item of loadScoutItems(wikiDir)) {
+    if (item.status !== 'running') continue
+    const started = item.startedAt ? Date.parse(item.startedAt) : Number.NaN
+    // A missing or unreadable timestamp cannot prove the run is still live.
+    if (Number.isFinite(started) && now - started < maxAgeMs) continue
+    appendScoutEvent(wikiDir, { type: 'requeue', at: new Date(now).toISOString(), id: item.id })
+    status(`Recovered an interrupted share (${item.url ?? item.id}); it is queued again.`)
+    recovered += 1
+  }
+  return recovered
+}
+
+/**
  * Processes the oldest queued shares. Every item is marked `running` before
  * the work and resolved to `done`/`failed` after, so an interrupted drain is
  * visible instead of silent.
@@ -791,8 +822,11 @@ export async function drainScout(
 
   const processed: ScoutItem[] = []
   let failed = 0
+  let busyReason: string | null = null
 
   try {
+    recoverStaleRunning(wikiDir, options.staleRunningMs ?? SCOUT_STALE_RUNNING_MS, status)
+
     const queued = loadScoutItems(wikiDir).filter((item) => item.status === 'queued').slice(0, limit)
     if (queued.length === 0) {
       return { processed, failed, remaining: scoutSummary(wikiDir).pending, busy: false }
@@ -804,6 +838,7 @@ export async function drainScout(
       const lock = getLockInfo(wikiDir)
       if (lock.locked && !lock.stale) {
         status('Wiki is busy — leaving the rest of the queue for the next pass.')
+        busyReason = 'The wiki is busy; the rest of the queue waits for the next pass.'
         break
       }
 
@@ -897,6 +932,14 @@ export async function drainScout(
         processed.push({ ...running, status: 'done', result: outcome })
         options.invalidate?.()
       } catch (err) {
+        if (err instanceof LockBusyError) {
+          // Another process took the wiki between our check and the ingest.
+          // That is not the item's fault: put it back and stop for this pass.
+          appendScoutEvent(wikiDir, { type: 'requeue', at: new Date().toISOString(), id: item.id, undoAttempt: true })
+          status(`The wiki is busy (${err.message}) — ${item.url ?? item.id} stays queued for the next pass.`)
+          busyReason = `The wiki is busy: ${err.message}`
+          break
+        }
         const message = err instanceof Error ? err.message : String(err)
         failed += 1
         status(`Scout could not process ${item.url ?? item.id}: ${message}`)
@@ -909,7 +952,8 @@ export async function drainScout(
       processed,
       failed,
       remaining: scoutSummary(wikiDir).pending,
-      busy: false,
+      busy: busyReason !== null,
+      ...(busyReason ? { reason: busyReason } : {}),
     }
   } finally {
     releaseScoutLock(wikiDir)
@@ -931,7 +975,10 @@ async function captureText(
   status: (line: string) => void,
 ): Promise<ScoutResult> {
   const { wikiDir } = config
-  if (!acquireLock(wikiDir)) throw new Error('The wiki is busy; this note stays queued.')
+  if (!acquireLock(wikiDir)) {
+    const { info } = getLockInfo(wikiDir)
+    throw new LockBusyError(info?.pid ?? null, info?.acquiredAt ?? null)
+  }
 
   try {
     status('Filing the note in the inbox…')

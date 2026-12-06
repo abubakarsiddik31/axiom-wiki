@@ -29,6 +29,7 @@ import { isLoopbackHostHeader } from '../core/host-header.js'
 
 export { parseFrontmatter } from './api.js'
 export { buildServeOptions, type ServeFlags } from './serve-options.js'
+export { resolveWebDir } from './static.js'
 
 export interface ServeOptions {
   config: AxiomConfig

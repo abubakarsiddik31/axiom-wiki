@@ -67,7 +67,7 @@ Actions: `ingest`, `clip`, `import/plan`, `import/run`, `query`, `lint`, `contex
 
 `settings/save` persists reranker changes to the active config (write mode). `rerank/setup` downloads and caches a local model as a job. `rerank/test` scores a few pages with the current settings without writing.
 
-`scout/share` takes `{ url?, text?, tags?, note? }` and queues the hand-off (it does not wait for compilation). `scout/drain` runs the queue as a job. `scout/retry`, `scout/remove`, and `scout/clear` manage items; `scout/scan` picks up files from the drop folder. `--scout` starts the standalone listener inside the serve process on `--scout-port` (default `1719`).
+`scout/share` takes `{ url?, text?, tags?, note?, title?, capturedAt?, anchor? }` and queues the hand-off (it does not wait for compilation; see [`scout`](/commands/scout#notes-titles-and-timestamps) for the extra fields). A repeat share of an item that is already compiled adds its note to the page on the next drain. `scout/drain` runs the queue as a job. `scout/retry`, `scout/remove`, and `scout/clear` manage items; `scout/scan` picks up files from the drop folder. `--scout` starts the standalone listener inside the serve process on `--scout-port` (default `1719`).
 
 `maintain` returns the deterministic maintenance plan (missing summaries, orphan links, duplicate candidates, dead links, untagged pages) and stays available in read-only mode. `maintain/apply` writes the safe fixes, rebuilds the index and MOC, appends to the log, and commits; it requires write mode. Pass `createStubs: true` to materialise stub pages for dead links and `refreshStale: true` to refresh summaries that no longer share any content words with the body.
 

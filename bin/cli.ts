@@ -406,7 +406,9 @@ program
       for (const item of items) {
         const label = item.url ?? item.file ?? (item.text ?? '').replace(/\s+/g, ' ').slice(0, 70)
         const itemTags = item.tags.length > 0 ? ` #${item.tags.join(' #')}` : ''
-        console.log(`  [${item.status}] ${label}${itemTags}${item.lastError ? ` — ${item.lastError}` : ''}`)
+        const step = item.phase ? `:${item.phase}` : ''
+        const reason = item.lastError ?? (item.phase ? item.message : undefined)
+        console.log(`  [${item.status}${step}] ${label}${itemTags}${reason ? ` — ${reason}` : ''}`)
       }
       return
     }

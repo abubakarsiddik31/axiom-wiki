@@ -20,7 +20,7 @@ Scout separates *capturing* from *compiling*. A phone share should return in mil
 
 - a share is durable the moment it returns;
 - a crash mid-drain leaves a visible `running` item, not a lost one, and the next drain puts it back in the queue (see [Interrupted drains](#interrupted-drains));
-- the same link shared twice is one item;
+- the same link shared twice is one item (a second share adds its note and timestamp to it instead of being dropped);
 - `--status` and the web page replay the log into the current view.
 
 The compilation lock is still respected. If `ingest`/`watch`/`clip` is running, Scout leaves the rest of the queue for the next pass instead of racing it. That includes the case where another process takes the lock just as Scout starts an item: the item goes back to `queued` (it is not counted as a failed attempt), the drain stops, and a status line says the wiki is busy. Nothing is marked `failed` because of a busy wiki.
@@ -85,7 +85,92 @@ curl -X POST http://127.0.0.1:1719/text \
   -d '{"text":"@scout this thread is worth keeping #read-later\nhttps://example.com/post"}'
 ```
 
-Scout extracts every link, treats the surrounding prose as ingest context, and applies every `#tag` to the resulting source page. Text with **no** link becomes an inbox note, so a thought and a link take the same path.
+Scout extracts every link, treats the surrounding prose as the note for that link, and applies every `#tag` to the resulting source page. Text with **no** link becomes an inbox note, so a thought and a link take the same path.
+
+## Notes, titles and timestamps
+
+`POST /share` (and `POST /text`, the web `scout/share` action, and the `scout_share` agent tool) accept more than a link:
+
+```json
+{
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "tags": ["read-later"],
+  "note": "the argument about incentives starts here",
+  "title": "What the tab said",
+  "capturedAt": "2026-02-01T10:00:00Z",
+  "anchor": { "kind": "time", "seconds": 754, "label": "incentives" }
+}
+```
+
+| Field | Rule |
+|---|---|
+| `note` | Your own words, up to 4000 characters (longer is truncated). |
+| `title` | Up to 300 characters (longer is truncated). Used as the title of an inbox note and shown in the queue. |
+| `capturedAt` | ISO 8601 date or date-time. Anything else is rejected with `400`. Stored as a UTC ISO string. |
+| `anchor` | `{ "kind": "time", "seconds": <0 to 360000>, "label"?: string }`. A negative, non-numeric, non-finite or too large `seconds` is rejected with `400`. Fractions are rounded down. It describes the primary link: `url`, or the first link found in `text`. |
+
+Unknown JSON fields are still ignored. When the link is a YouTube URL with `?t=`, `&start=` or `#t=` and you give no `anchor`, Scout reads the time from the URL before it canonicalizes the link. An explicit `anchor` wins.
+
+### What the note does
+
+- **It reaches ingest.** The note (and every later note on the same item) is passed to the compile step as context, labelled as the reader's own comments rather than source material.
+- **It stays on the page.** After the source page is compiled, Scout writes a deterministic `## My notes` block at the end of the page, wrapped in `<!-- scout:notes -->` markers so it can be replaced in place. For a YouTube source each entry with a timestamp links to `https://youtu.be/<id>?t=<seconds>`, using the verified video id. Any other source lists the time as plain text: Scout never invents a link. Text notes get the same block.
+- **It cannot inject anything.** Each note is collapsed to one line, `<`, `>` and `&` become entities, and Markdown punctuation is escaped, so a hostile note cannot add HTML, links, wiki-links, headings, a frontmatter fence, or a marker. The page still renders through the normal sanitizer.
+
+### Sharing the same thing again
+
+The dedupe key is unchanged (one item per video or URL), but a repeat share is no longer silently dropped. Its note and anchor are appended to the existing item (up to 50 entries, no exact duplicates) and the item is returned under `duplicates` with the same shape, now showing the merged `meta`. If the item is already compiled, the next drain rewrites its `## My notes` block under the compilation lock and logs a `maintain | scout notes added to …` line; if the wiki is busy the entries wait on the item and are written on a later pass. Nothing is re-ingested.
+
+## Item shape
+
+Every item returned by the API (`/queue`, `/items/:id`, the `/share` response, the web page) looks like this:
+
+```json
+{
+  "id": "scout_3f9a1c2b7d10",
+  "kind": "url",
+  "url": "https://youtube.com/watch?v=dQw4w9WgXcQ",
+  "tags": ["read-later"],
+  "status": "running",
+  "phase": "transcribing",
+  "message": "Fetching the transcript",
+  "attempts": 1,
+  "meta": {
+    "title": "What the tab said",
+    "capturedAt": "2026-02-01T10:00:00.000Z",
+    "entries": [
+      { "at": "2026-02-01T10:00:00.000Z", "note": "the argument…", "anchor": { "kind": "time", "seconds": 754, "label": "incentives" } }
+    ]
+  },
+  "result": { "pages": ["sources/…"], "notesApplied": 1, "webUrl": "http://localhost:1717/page/sources/…" }
+}
+```
+
+- `status` is `queued`, `running`, `done`, `failed`, or `skipped`.
+- `phase` is set while an item is queued or running: `fetching`, `transcribing` (YouTube), `compiling`, `indexing`, or `waiting`. It is cleared when the item finishes. `message` is the last human-readable line: the current step, `waiting for another job` when the wiki is busy, or the failure reason on a `failed` item (the same text as `lastError`).
+- `result.webUrl` is added only when the listener runs inside `serve --scout`, which knows the web address. A standalone `axiom-wiki scout` returns page ids in `result.pages` and no link.
+- Progress is stored as `progress` events in `scout/queue.jsonl`, next to `annotate` and `notes` events. Older readers ignore event types they do not know.
+
+## Reading status and progress
+
+All routes need the token (header `X-Scout-Token`, `Authorization: Bearer`, or `?token=`) except where noted, and the loopback Host check applies to all of them.
+
+| Route | Description |
+|---|---|
+| `GET /status` | With the token: `{ ok, version, worker: { pid, heartbeatAt, ingest }, draining, current: { id, phase, message } \| null, summary }`. Without a token (or with a wrong one) it returns only `{ ok, version }`, because any web page can read it. |
+| `GET /items/:id` | `{ item }`, or `404` for an unknown or malformed id. |
+| `GET /queue?ids=a,b,c` | `{ summary, items, missing }` for just those ids, in request order. At most 50 ids are looked up; if you send more, the response has `capped: 50`. Without `ids`, the usual newest-first list (`?limit=`, up to 200). |
+| `POST /items/:id/retry` | Requeues a `failed` or `skipped` item and starts a drain (`202`). `404` for an unknown id, `409` for a `running` or `done` item. A `queued` item is returned unchanged. |
+| `POST /share`, `POST /text` | As above. `400` with an `error` message for an invalid `anchor`, `capturedAt` or `title`. |
+| `POST /drain` | Drain now. |
+
+### Pairing a browser extension
+
+1. Show the user `scout/token` once (the web **Scout** page shows it in write mode) and store it in the extension.
+2. Probe `GET /status` without a token to learn the listener is up and its version; call it with the token to learn the token is accepted (the response then has `worker`).
+3. Capture with `POST /share` and remember each returned `id` (look in both `added` and `duplicates`).
+4. Poll `GET /queue?ids=<remembered ids>` every 2 to 5 seconds while any item is `queued` or `running`, and stop when all are `done`, `failed` or `skipped`. Use `phase` and `message` for the label, `result.webUrl` for an "open in wiki" link, and `POST /items/:id/retry` for a failed item.
+5. Treat a connection error from `/status` as "Scout is not running": the queue is durable, but nothing drains until the listener (or `axiom-wiki scout --once`) runs.
 
 ## Dropping a file
 
@@ -101,7 +186,7 @@ Processed files move to `scout/processed/`. A drop is already an explicit hand-o
 
 Agents get two tools:
 
-- `scout_share` — `{ url?, text?, tags?, note? }` queues a hand-off.
+- `scout_share` — `{ url?, text?, tags?, note?, title?, capturedAt?, anchor? }` queues a hand-off (see [Notes, titles and timestamps](#notes-titles-and-timestamps)).
 - `scout_queue` — returns the queue summary and recent items.
 
 They are available to the wiki agent (`axiom-wiki query`) and to any MCP client connected with `axiom-wiki mcp`. An agent that finds something worth keeping can hand it over without blocking its own turn.
@@ -119,7 +204,8 @@ An item is marked `running` before its work starts. If the process is killed mid
 - **Token.** Every request except `GET /` and `GET /healthz` needs the token. It is checked in constant time.
 - **Host check.** When the listener is bound to a loopback address (the default), it only answers requests whose `Host` header is `127.0.0.1`, `localhost`, or `[::1]` (any port) and returns `403` for anything else. This closes DNS rebinding, where a hostile web page re-points its own domain at `127.0.0.1` to reach a local service. With `--host 0.0.0.0` the check is off, because a phone reaches the listener by its LAN address.
 - **CORS stays open.** Responses carry `Access-Control-Allow-Origin: *`. A bookmarklet or browser extension runs on whatever page you are reading, so there is no fixed origin to allow, and tightening it would break those clients. It is safe because nothing is ambient: no cookies are used, and a page without the token can queue nothing and read nothing but `/healthz`. Native clients (Shortcuts, `curl`) are not subject to CORS at all.
-- **`/healthz`.** Because any page can read it, it returns only `{ ok, name, mention, version, pending }`.
+- **`/healthz` and `/status`.** Because any page can read them, `/healthz` returns only `{ ok, name, mention, version, pending }` and an unauthenticated `/status` only `{ ok, version }`. Worker, queue and item detail need the token.
+- **Notes are untrusted text.** They are escaped before they reach a wiki page (see above) and are labelled as commentary in the ingest prompt.
 
 ## Related
 

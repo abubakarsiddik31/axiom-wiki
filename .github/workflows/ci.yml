@@ -37,5 +37,9 @@ jobs:
           pnpm typecheck:extension
           pnpm build:extension
 
+      # Types only: the real-browser check itself needs a Chromium download and is manual.
+      - name: Type check the extension e2e scripts
+        run: pnpm typecheck:e2e-extension
+
       - name: Test
         run: pnpm test

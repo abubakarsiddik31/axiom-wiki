@@ -1,0 +1,45 @@
+name: E2E extension
+
+# Manual only: the check downloads Playwright's Chromium (branded Chrome 137+
+# ignores --load-extension) and is not part of the required checks in ci.yml.
+# It runs headless (--headless=new), so no display server is needed.
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the CLI
+        run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm exec playwright-core install --with-deps chromium
+
+      - name: Run the extension check
+        env:
+          E2E_EXT_OUT: ${{ runner.temp }}/ext-e2e
+        run: pnpm e2e:extension
+
+      - name: Upload screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-e2e
+          path: ${{ runner.temp }}/ext-e2e
+          if-no-files-found: ignore
+          retention-days: 7

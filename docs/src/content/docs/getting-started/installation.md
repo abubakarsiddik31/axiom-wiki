@@ -3,6 +3,10 @@ title: Installation
 description: Install Axiom Wiki via npm, yarn, pnpm, or Docker.
 ---
 
+## Requirements
+
+Axiom Wiki needs **Node.js 22.13 or newer** (any current LTS release). On an older Node it prints what it found and where to get a newer one, then exits before doing anything else. Check yours with `node --version`.
+
 ## pnpm / npm / yarn
 
 ```bash

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Node.js 22.13 or newer is now required**: `engines.node` was `>=18`, but the shipped dependencies (`@mastra/core`, `jsdom`, `chokidar`, `sanitize-html`) need 22.13 or newer. The README, installation page, and contributing guide now say so. The `axiom-wiki`/`axwiki` binary checks the version before loading anything else and, on an older Node, prints which version it found and where to get a newer one instead of crashing inside a dependency.
+
 ## [0.9.3] - 2026-12-06
 
 ### Added

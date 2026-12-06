@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/axiom-wiki"><img src="https://img.shields.io/npm/v/axiom-wiki?color=blue" alt="npm version" /></a>
   <a href="https://github.com/abubakarsiddik31/axiom-wiki/actions/workflows/ci.yml"><img src="https://github.com/abubakarsiddik31/axiom-wiki/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
-  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D18-10b981.svg" alt="Node.js 18 or newer" /></a>
+  <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D22.13-10b981.svg" alt="Node.js 22.13 or newer" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Elastic%202.0-0ea5e9.svg" alt="License: Elastic License 2.0" /></a>
 </p>
 
@@ -57,7 +57,7 @@ Axiom Wiki is not a replacement for RAG over millions of documents. It is built 
 
 ## Installation
 
-Requires Node.js 18 or newer.
+Requires Node.js 22.13 or newer.
 
 ```bash
 npm install -g axiom-wiki      # or: pnpm add -g axiom-wiki

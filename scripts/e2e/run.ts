@@ -364,6 +364,19 @@ async function main(): Promise<number> {
       log('no cases ran')
       ok = false
     }
+    // A case file that did not run must fail the run, not shrink it. Portolan
+    // marks a case orphaned when its file was missing during an earlier sync
+    // (for example after switching branches) and keeps it orphaned when the
+    // file comes back, so those cases are skipped without any error. Deleting
+    // .portolan/state/qa.db resets that.
+    const expected = args.cases.length > 0 ? args.cases : suites.flatMap((suite) => caseIdsOf(suite))
+    const ran = new Set(all.map((r) => r.case_id))
+    const notRun = expected.filter((id) => !ran.has(id))
+    if (notRun.length > 0) {
+      log(`${notRun.length} case file(s) did not run: ${notRun.join(', ')}`)
+      log('Portolan may have marked them orphaned in an earlier sync; delete .portolan/state/qa.db and rerun')
+      ok = false
+    }
     exitCode = ok && all.every((r) => r.status === 'pass') ? 0 : 1
     if (exitCode !== 0) {
       const tail = fs.existsSync(serverLog) ? fs.readFileSync(serverLog, 'utf-8').split('\n').slice(-15).join('\n') : ''

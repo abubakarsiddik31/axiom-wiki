@@ -600,6 +600,115 @@ program
   })
 
 program
+  .command('revisit [action] [page] [arg]')
+  .description('Pages due for another look: list, digest, rate, snooze, enroll, pause, resume')
+  .option('--digest', 'print a short Markdown digest of what is due')
+  .option('--json', 'print JSON instead of text')
+  .option('--limit <n>', 'most pages to list (default: the daily limit)')
+  .option('--days <n>', 'days until the first revisit when enrolling (default 1)')
+  .addHelpText(
+    'after',
+    `
+Actions:
+  (none)                         list what is due
+  rate <page> <again|good|easy>  record a review and schedule the next one
+  snooze <page> <days>           push the due date out
+  enroll <page> [--days <n>]     start reminding yourself about a page
+  unenroll <page>                stop
+  pause <page> | resume <page>   hide a page from the queue, or bring it back`,
+  )
+  .action(async (
+    action: string | undefined,
+    pageArg: string | undefined,
+    arg: string | undefined,
+    opts: { digest?: boolean; json?: boolean; limit?: string; days?: string },
+  ) => {
+    requireConfig()
+    const config = getConfig()!
+    const revisit = await import('../src/core/revisit.js')
+    const fail = (message: string): never => {
+      console.error(message)
+      process.exit(1)
+    }
+    const parseCount = (value: string | undefined, label: string): number | undefined => {
+      if (value === undefined) return undefined
+      const parsed = Number(value)
+      if (!Number.isInteger(parsed) || parsed < 1) return fail(`${label} must be a whole number, 1 or more.`)
+      return parsed
+    }
+
+    try {
+      const today = revisit.localDate()
+
+      if (!action || action === 'list' || action === 'digest') {
+        const limit = parseCount(opts.limit, '--limit')
+        const plan = revisit.planRevisit(config.wikiDir, today, {
+          limit: limit ?? revisit.resolveRevisitConfig(config).dailyLimit,
+          rawDir: config.rawDir,
+        })
+        if (opts.digest || action === 'digest') {
+          console.log(revisit.renderRevisitDigest(plan, { format: opts.json ? 'json' : 'markdown' }).trimEnd())
+        } else if (opts.json) {
+          console.log(JSON.stringify(plan, null, 2))
+        } else {
+          console.log(revisit.formatRevisitPlan(plan))
+        }
+        return
+      }
+
+      const ops = ['rate', 'snooze', 'enroll', 'unenroll', 'pause', 'resume']
+      if (!ops.includes(action)) {
+        return fail(`Unknown action “${action}”. Use one of: ${ops.join(', ')}.`)
+      }
+      if (!pageArg) {
+        const extra = action === 'rate' ? ' <again|good|easy>' : action === 'snooze' ? ' <days>' : ''
+        return fail(`Usage: axiom-wiki revisit ${action} <page>${extra}`)
+      }
+
+      const resolved = revisit.resolveRevisitPageId(config.wikiDir, pageArg)
+      if ('error' in resolved) return fail(resolved.error)
+      const { id } = resolved
+
+      let op: import('../src/core/revisit.js').RevisitOp
+      if (action === 'rate') {
+        if (!arg || !(revisit.REVISIT_RATINGS as readonly string[]).includes(arg)) {
+          return fail('Rate with one of: again, good, easy.')
+        }
+        op = { type: 'rate', id, rating: arg as import('../src/core/revisit.js').RevisitRating }
+      } else if (action === 'snooze') {
+        const days = parseCount(arg, 'Snooze days')
+        if (days === undefined) return fail('Usage: axiom-wiki revisit snooze <page> <days>')
+        op = { type: 'snooze', id, days }
+      } else if (action === 'enroll') {
+        op = { type: 'enroll', id, days: parseCount(opts.days, '--days') }
+      } else {
+        op = { type: action as 'unenroll' | 'pause' | 'resume', id }
+      }
+
+      const result = await revisit.runRevisit(config, op, { today })
+      if (result.status === 'busy') {
+        return fail(`Another operation is running${result.pid ? ` (pid ${result.pid})` : ''}. Try again when it finishes.`)
+      }
+      if (opts.json) {
+        console.log(JSON.stringify(result, null, 2))
+        return
+      }
+      const state = result.state
+      if (!result.changed) {
+        console.log(`No change: ${id} ${state ? 'already matches' : 'was not scheduled'}.`)
+      } else if (!state) {
+        console.log(`${id} will no longer be scheduled for revisit.`)
+      } else if (state.paused) {
+        console.log(`Paused ${id}.`)
+      } else {
+        console.log(`${id}: next revisit ${state.next} (every ${state.interval} day${state.interval === 1 ? '' : 's'}, reviewed ${state.count}×).`)
+      }
+    } catch (err: unknown) {
+      return fail(`Revisit failed: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  })
+
+program
   .command('export')
   .description('Export the wiki as a static HTML site')
   .option('-o, --out <dir>', 'output directory', 'axiom-site')

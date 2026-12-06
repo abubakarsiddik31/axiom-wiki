@@ -35,6 +35,23 @@ const STATUS_LABEL: Record<ScoutItem['status'], string> = {
   skipped: 'skipped',
 }
 
+const PHASE_LABEL: Record<NonNullable<ScoutItem['phase']>, string> = {
+  fetching: 'fetching',
+  transcribing: 'transcribing',
+  compiling: 'compiling',
+  indexing: 'indexing',
+  waiting: 'waiting',
+}
+
+/** `754` becomes `12:34`; an hour or more becomes `1:02:03`. */
+function clock(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.floor(totalSeconds))
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = String(seconds % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
+}
+
 export function Scout() {
   const { data, error, loading, reload } = useAsync((signal) => api.scout(signal), [])
   const config = useAsync((signal) => api.config(signal), [])
@@ -58,6 +75,15 @@ export function Scout() {
   useEffect(() => {
     if (drain.job?.status === 'succeeded') reload()
   }, [drain.job?.status, reload])
+
+  // Phases live in the queue log, not the wiki, so nothing pushes them: poll
+  // while something is moving and stop when the queue settles.
+  const active = items.some((item) => item.status === 'running' || (item.status === 'queued' && item.phase))
+  useEffect(() => {
+    if (!active) return
+    const timer = window.setInterval(reload, 2500)
+    return () => window.clearInterval(timer)
+  }, [active, reload])
 
   async function share() {
     const value = text.trim()
@@ -418,7 +444,36 @@ axiom-wiki serve --allow-write --scout  # run it with the web UI`}
                     </span>
                   </div>
 
-                  {item.note ? (
+                  {item.meta?.title ? (
+                    <p className="mt-1 truncate text-[0.78rem] text-ghost">{item.meta.title}</p>
+                  ) : null}
+
+                  {item.phase || (item.status === 'running' && item.message) ? (
+                    <p className="mt-1 font-mono text-[0.64rem] text-cyan" aria-live="polite">
+                      {item.phase ? PHASE_LABEL[item.phase] : 'working'}
+                      {item.message ? ` — ${item.message}` : ''}
+                    </p>
+                  ) : null}
+
+                  {item.meta?.entries?.length ? (
+                    <ul className="mt-1 space-y-0.5">
+                      {item.meta.entries.slice(-4).map((entry, index) => (
+                        <li key={index} className="flex gap-2 text-[0.72rem] leading-relaxed text-graphite">
+                          {entry.anchor ? (
+                            <span className="shrink-0 font-mono text-cyan" title={entry.anchor.label}>
+                              {clock(entry.anchor.seconds)}
+                            </span>
+                          ) : null}
+                          <span className="line-clamp-2">{entry.note ?? entry.anchor?.label ?? ''}</span>
+                        </li>
+                      ))}
+                      {item.meta.entries.length > 4 ? (
+                        <li className="font-mono text-[0.6rem] text-graphite">
+                          +{item.meta.entries.length - 4} earlier
+                        </li>
+                      ) : null}
+                    </ul>
+                  ) : item.note ? (
                     <p className="mt-1 line-clamp-2 text-[0.72rem] leading-relaxed text-graphite">
                       {item.note}
                     </p>

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Scout capture API for browser extensions**: `POST /share` and `/text` (plus the `scout/share` action and the `scout_share` agent/MCP tool) accept an optional `title`, `capturedAt` (ISO 8601), and `anchor` (`{ kind: "time", seconds, label? }`); invalid values are rejected with `400`. A YouTube `?t=`, `&start=` or `#t=` is turned into an anchor before the link is canonicalized. Sharing the same video again no longer drops the new note or timestamp: it is appended to the existing item (up to 50 entries, no exact duplicates), and for an item that is already compiled the next drain updates the page under the compilation lock.
+- **Scout notes land in the wiki**: the note is now passed to ingest as context (the docs already claimed this) and written to the source page as a deterministic, escaped `## My notes` block. YouTube timestamps link to `https://youtu.be/<id>?t=<seconds>`; other sources list the time without a link, and a hostile note cannot inject HTML, wiki-links, headings, or frontmatter. Inbox notes use the shared `title` and get the same block.
+- **Scout progress and status routes**: items gain `phase` (`fetching`, `transcribing`, `compiling`, `indexing`, `waiting`), `message` (the step, `waiting for another job`, or the failure reason), and `meta`. New listener routes: `GET /status` (worker, draining, current item, summary with the token; only `{ok, version}` without it), `GET /items/:id`, `GET /queue?ids=a,b,c` (capped at 50), and `POST /items/:id/retry`. Done items carry `result.webUrl` when the listener runs inside `serve --scout`. The Scout page shows phases, titles, notes and timestamps and refreshes while something is running. The queue log gains `progress`, `annotate` and `notes` events, which older readers ignore.
+
 ### Security
 - **Scout listener Host check**: when bound to a loopback address, the listener now answers only `127.0.0.1`, `localhost`, and `[::1]` Host names (any port) and returns `403` otherwise, matching `serve`, so DNS rebinding cannot reach it. It is not applied with `--host 0.0.0.0`. CORS stays open on purpose for bookmarklet-style clients (documented in the Scout page), and `GET /healthz` now returns only `ok`, `name`, `mention`, `version`, and `pending`.
 

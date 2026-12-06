@@ -231,6 +231,25 @@ export interface PagesPayload {
 
 export type ScoutKind = 'url' | 'text' | 'file'
 export type ScoutStatus = 'queued' | 'running' | 'done' | 'failed' | 'skipped'
+export type ScoutPhase = 'fetching' | 'transcribing' | 'compiling' | 'indexing' | 'waiting'
+
+export interface ScoutAnchor {
+  kind: 'time'
+  seconds: number
+  label?: string
+}
+
+export interface ScoutEntry {
+  at: string
+  note?: string
+  anchor?: ScoutAnchor
+}
+
+export interface ScoutMeta {
+  title?: string
+  capturedAt?: string
+  entries?: ScoutEntry[]
+}
 
 export interface ScoutItem {
   id: string
@@ -248,6 +267,9 @@ export interface ScoutItem {
   startedAt?: string
   finishedAt?: string
   lastError?: string
+  phase?: ScoutPhase
+  message?: string
+  meta?: ScoutMeta
   result?: {
     pages?: string[]
     inbox?: string
@@ -255,6 +277,8 @@ export interface ScoutItem {
     reused?: boolean
     tags?: string[]
     message?: string
+    notesApplied?: number
+    notePages?: string[]
   }
   preview: string
 }

@@ -25,6 +25,8 @@ Choose the embedding provider that best fits your workflow:
 - **OpenAI**: Industry standard. Uses `text-embedding-3-small`.
 - **Ollama**: 100% local and private. Uses `nomic-embed-text`.
 
+Your chat key is reused only when the embeddings provider is the same one (Google with Google, OpenAI with OpenAI). For any other combination the wizard asks for a key for the embeddings provider. See [API keys](/axiom-wiki/commands/embed/#api-keys).
+
 ### 3. Build Initial Index
 The wizard will automatically trigger a full re-index of your existing pages. This process:
 1. Generates vector embeddings for every page in your wiki.

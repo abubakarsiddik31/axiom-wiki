@@ -102,29 +102,41 @@ The token is stored in `chrome.storage.local` for this browser profile. It is ne
 
 **Saves sit at "Saved" and never become "Processing".** The listener is up but another job holds the wiki (the phase reads "Waiting for another job"), or nothing is draining. Run `axiom-wiki scout --status`.
 
-**No transcript was attached.** YouTube changes how captions are served from time to time, and some videos have none. The save still goes through as a link; Axiom fetches the transcript itself and the item shows its progress.
+**No transcript was attached.** YouTube changes how captions are served from time to time, and some videos have none. The save still goes through as a link; Axiom fetches the transcript itself and the item shows its progress. When this extension was first run in a real browser (Chromium 159, signed out), YouTube answered the in-page caption request with an empty body for every track, so on real videos the link-only path is the one you should expect today; `pnpm e2e:extension --real-youtube` shows what YouTube does at the moment.
 
 **The shortcut does nothing.** Another extension or Chrome itself may own Alt+Shift+S. Assign a different key at `chrome://extensions/shortcuts`.
 
 **This page cannot be saved.** Only `http` and `https` pages can be saved. `chrome://` pages, the Chrome Web Store, and local files are not supported.
 
-## Manual test checklist
+## Testing
 
-The automated tests cover the logic and the wire contract against a real Scout listener, but not Chrome itself. Before releasing a change, run this once in Chrome with `axiom-wiki serve --allow-write --scout` running against a throwaway wiki.
+Three layers cover the extension. Unit and integration tests (`pnpm test`) cover the logic and the wire contract against a real Scout listener. `pnpm e2e:extension` loads the built extension into a real Chromium and drives it against a real `axiom-wiki serve --allow-write` and a real Scout listener with ingest off, so it needs no model or API key and never leaves loopback. It needs a one-time browser download (`pnpm exec playwright-core install chromium`); see CONTRIBUTING.md. What it cannot do is listed below, and that remainder is the manual checklist.
 
-1. Load `apps/extension/dist` unpacked. The icon appears and the manifest has no errors.
-2. Open the popup with Axiom stopped: the pill says **Axiom isn't running**. Start it and press the arrow: **Paired** after automatic pairing.
-3. Open a YouTube watch page, seek to a known time, press **Alt+Shift+S**. The note box has focus, the chip shows the time, and the title and channel look right.
-4. Type a note and a tag, press **Cmd/Ctrl+Enter**. The list shows **Saved**, then **Processing** with a step, then **Ready** with an **Open** link that opens the source page. The page has a `## My notes` block with a timestamp link.
-5. Save the same video at another time with another note. No new item appears; the page gains the second note.
-6. Turn the chip off, save again, and confirm the entry has no time.
-7. Enter `abc` in the time field. The field reports the error and nothing is sent.
-8. On a video with captions, confirm the item reaches **Ready** and the source page contains a transcript. Check the Network panel of the service worker: the `POST /share` body has `content.kind` of `transcript`, and the only host contacted is `127.0.0.1`.
-9. On a video without captions, confirm the save still succeeds.
-10. Open an ordinary article, save with the context menu (**Save page to Axiom**). The badge shows `1`, then a check. Open the popup: the badge clears.
-11. Select a paragraph, right-click, **Save selection to Axiom**. The selection is the note on the saved item.
-12. Settings: turn on **Send readable page text**, save an article, confirm `content.kind` is `article` in the request. Then open a page on `localhost` and confirm no `content` is sent.
-13. Stop Axiom, press **Quick save**: the badge shows `!` and the popup explains. Start Axiom, press the arrow, save again.
-14. Make a share fail (stop the network, or save a URL that cannot be fetched). The item shows **Failed** with the reason and **Retry** requeues it.
-15. Wait with a save in flight until the service worker is stopped (about 30 seconds in `chrome://serviceworker-internals`), and confirm the badge still updates to the final state.
-16. Visit `chrome://extensions`: the popup says the page cannot be saved. Confirm in `chrome://extensions` that the extension lists only `127.0.0.1` and `localhost` as site access, with "On click" for other sites.
+What `pnpm e2e:extension` covers, by checklist step:
+
+| Step | Automated | How |
+|---|---|---|
+| 1 Load unpacked | yes | Chromium loads `apps/extension/dist`, the worker starts without console errors, the two menu items are registered |
+| 2 Axiom stopped, pair | yes | offline, **Not paired yet**, a wrong token, automatic discovery against `serve --allow-write`, the pasted-token path, a stale token, the listener stopping and starting |
+| 3 Open the panel on a video | partly | the real action popup is opened with `chrome.action.openPopup()` and driven over DevTools: title and host, note focus, the **Save at** chip. The **Alt+Shift+S** chord itself cannot be sent to the browser from a script |
+| 4 Save with Cmd/Ctrl+Enter | partly | **Saved**, **Processing** (the listener's progress is written to the queue), **Ready** and the **Open** link to the real web server are checked. The compiled `## My notes` block needs a model, so it is not |
+| 5 Same video, another time | yes | no second item, the second note and time on the same item |
+| 6 Chip off | yes | no anchor in the share or on the item |
+| 7 Invalid time | yes | the field reports the error and nothing is sent |
+| 8 Transcript | yes, on fixtures | the transcript is parsed from a served fixture page (json3, and WebVTT when json3 is empty), `content.kind` is `transcript`, the server writes a raw file with timestamps; only `127.0.0.1` is contacted. A real YouTube page is a separate best-effort run: `pnpm e2e:extension --real-youtube` |
+| 9 No captions | yes | a blocked caption request still saves as a link and Axiom fills in the transcript |
+| 10 Menu save and badge | partly | the menu handler runs inside the real worker and the badge text and colour are read back. The native right-click menu is not driven |
+| 11 Save selection | partly | same: the handler receives the selection and it becomes the note |
+| 12 Page text | yes | off by default sends no content, on sends Readability text, localhost needs the second opt-in |
+| 13 Axiom stopped, Quick save | partly | the handler, the **!** badge and the explanation in the next popup. The physical key is not pressed |
+| 14 Failure and Retry | yes | a page the server cannot fetch ends **Failed** with the reason; **Retry** requeues it |
+| 15 Worker stopped mid-save | yes | the worker is stopped over DevTools and the 30 second alarm wakes it and finishes the save |
+| 16 `chrome://` page and site access | yes | the popup says the page cannot be saved; the manifest, `chrome.permissions.getAll()` and a cross-origin read show access limited to `127.0.0.1` and `localhost` |
+
+Not covered by anything automated, so check these by hand before a release, in Chrome with `axiom-wiki serve --allow-write --scout` against a throwaway wiki:
+
+1. The toolbar button and **Alt+Shift+S** open the panel on the current tab, and **Quick save** (once you give it a key) saves without opening it. A real click is what grants `activeTab` to the page; the automated run uses a second copy of the build whose manifest lists its fixture sites for flows on fixture sites, and the unmodified build for a `localhost` page.
+2. Right-click, **Save page to Axiom** and **Save selection to Axiom** appear in the native menu and save.
+3. A save of a real video reaches **Ready**, and the compiled source page has a `## My notes` block with a timestamp link. This needs your model provider.
+4. A real YouTube watch page still returns captions to the in-page read. YouTube changes this, so run `pnpm e2e:extension --real-youtube` or check by hand that the `POST /share` body carries `content.kind` `transcript`.
+5. The pinned icon and badge look right in the toolbar.

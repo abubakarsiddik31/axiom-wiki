@@ -105,6 +105,28 @@ The seed also carries spaced-revisit and Scout data, so the Revisit and Scout pa
 
 `.portolan/config.json`, the policy, maps and `qa/` specs are committed. `.portolan/state/` (database, traces, evidence) is ignored. Cases are drafts in a fresh clone, so the runner uses `--allow-unverified`. The CI job is `.github/workflows/e2e.yml` and runs on manual dispatch.
 
+### End-to-end tests (Chrome extension)
+
+`pnpm e2e:extension` loads the built extension (`apps/extension/dist`) into a real Chromium and drives it against a real `axiom-wiki serve --allow-write` and a real Scout listener (ingest off, so no LLM and no API key). It covers pairing, the real toolbar popup, YouTube and page capture, the badge, the context-menu and quick-save handlers, a stopped service worker being woken by the alarm, and the permission and message boundaries.
+
+It needs a Chromium that honours `--load-extension`. Branded Google Chrome 137 and later ignores it, so the check uses Playwright's bundled Chromium. Download it once; it is deliberately not part of `pnpm install` or CI:
+
+```bash
+pnpm exec playwright-core install chromium   # about 100 MB, into the Playwright browser cache
+pnpm e2e:extension                           # headless (--headless=new); builds the extension and dist/ if stale
+pnpm e2e:extension --headed                  # show the browser
+pnpm e2e:extension --only youtube            # checks whose id contains "youtube" (repeatable); --list shows them
+pnpm e2e:extension --keep                    # keep the temp directory and profile
+```
+
+Screenshots go to `$E2E_EXT_OUT` (default `<tmp>/axiom-ext-e2e-out`), and a failing check also leaves a Playwright trace there (`npx playwright-core show-trace <file>`). The run takes about a minute; one check waits about 30 seconds for the browser's minimum alarm period.
+
+Isolation: `HOME`, the XDG directories and `AXIOM_HOME` point into a temp directory, the browser gets a throwaway profile, every port is chosen by the OS, pages are served from fixtures (nothing but `127.0.0.1` is reachable, and the Scout listener's own fetches and name lookups are refused), and the real global Axiom config is hashed before and after. Do not point it at your own profile.
+
+Two things a script cannot do, and how the check works around them: a toolbar click is the only thing that grants `activeTab`, and `chrome.action.openPopup()` does not, so flows on fixture sites run against a second copy of the same bundle whose manifest also lists the fixture origins (and which remembers the context-menu and command listeners, which cannot be clicked from a script). The unmodified build is still used for pairing, permissions, the security checks and one popup flow on a `localhost` page. The `Alt+Shift+S` key itself cannot be sent to the browser either; the check verifies the binding with `chrome.commands.getAll()` and reports whether a key press opened the popup.
+
+The check does not run in CI (it needs a browser download). `.github/workflows/e2e-extension.yml` runs it on manual dispatch.
+
 ---
 
 ## Project Structure

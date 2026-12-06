@@ -54,7 +54,9 @@
     "start": "node dist/bin/axiom-wiki.js",
     "prepublishOnly": "pnpm build:all",
     "test": "vitest run",
-    "e2e": "tsx scripts/e2e/run.ts"
+    "e2e": "tsx scripts/e2e/run.ts",
+    "e2e:extension": "tsx scripts/e2e-extension/run.ts",
+    "typecheck:e2e-extension": "tsc -p scripts/e2e-extension"
   },
   "keywords": [
     "wiki",
@@ -130,6 +132,7 @@
     "@types/node": "^25.6.0",
     "@types/react": "^18.3.28",
     "@types/sanitize-html": "^2.16.2",
+    "playwright-core": "^1.65.2",
     "tsx": "^4.21.0",
     "typescript": "^6.0.2",
     "vitest": "^4.1.4"

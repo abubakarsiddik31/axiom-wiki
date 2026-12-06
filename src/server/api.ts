@@ -30,6 +30,15 @@ import {
   scoutSummary,
   scoutToken,
 } from '../core/scout.js'
+import {
+  countRevisitDue,
+  describeRevisit,
+  localDate,
+  planRevisit,
+  readRevisitState,
+  resolveRevisitConfig,
+  type RevisitItem,
+} from '../core/revisit.js'
 import { jobs as defaultJobs, type JobManager } from './jobs.js'
 import type { WatchController } from './watch.js'
 
@@ -132,13 +141,20 @@ async function readPagePayload(config: AxiomConfig, id: string, graph?: WikiGrap
 
   const raw = await readPage(config.wikiDir, pagePath)
   const { data, body } = parseFrontmatter(raw, id.split('/').pop() ?? id)
+  const schedule = readRevisitState(raw)
   return {
     id,
     frontmatter: data,
     body,
     html: renderMarkdown(body),
     backlinks: graph ? backlinksFromGraph(graph, id) : [],
+    revisit: schedule ? { ...schedule, ...describeRevisit(schedule, localDate()) } : null,
   }
+}
+
+/** A queue item for the browser: the notes are rendered through the sanitising pipeline. */
+function publicRevisitItem(item: RevisitItem) {
+  return { ...item, ...(item.notes ? { notesHtml: renderMarkdown(item.notes) } : {}) }
 }
 
 export interface ApiOptions {
@@ -412,6 +428,7 @@ export async function handleApi(
             consistency: checkEmbeddingConsistency(config),
           },
           rerank: describeRerankConfig(config),
+          revisit: resolveRevisitConfig(config),
         },
         headOnly,
       )
@@ -501,7 +518,35 @@ export async function handleApi(
         .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
         .slice(0, 10)
       const inboxCount = snap.pages.filter((page) => page.category === 'inbox').length
-      sendJson(res, 200, { status, recent, inboxCount, scoutPending: scoutSummary(config.wikiDir).pending }, headOnly)
+      const { dueCount: revisitDue } = countRevisitDue(snap, localDate())
+      sendJson(
+        res,
+        200,
+        { status, recent, inboxCount, scoutPending: scoutSummary(config.wikiDir).pending, revisitDue },
+        headOnly,
+      )
+      return true
+    }
+
+    if (route === '/revisit') {
+      const snap = await snapshot()
+      const settings = resolveRevisitConfig(config)
+      const limitParam = Number(url.searchParams.get('limit') ?? settings.dailyLimit)
+      const plan = planRevisit(config.wikiDir, localDate(), {
+        snapshot: snap,
+        rawDir: config.rawDir,
+        limit: Number.isFinite(limitParam) ? limitParam : settings.dailyLimit,
+      })
+      sendJson(
+        res,
+        200,
+        {
+          ...plan,
+          due: plan.due.map(publicRevisitItem),
+          autoEnroll: settings.autoEnroll,
+        },
+        headOnly,
+      )
       return true
     }
 

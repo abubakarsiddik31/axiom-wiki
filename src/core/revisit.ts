@@ -709,6 +709,37 @@ function readDetails(
   }
 }
 
+/** Where a schedule stands on a given day. */
+export function describeRevisit(
+  state: RevisitState,
+  today: string,
+): { status: RevisitStatus; daysOverdue: number; daysUntil: number } {
+  const delta = daysBetween(today, state.next)
+  const status: RevisitStatus = state.paused
+    ? 'paused'
+    : delta < 0
+      ? 'overdue'
+      : delta === 0
+        ? 'today'
+        : 'upcoming'
+  return { status, daysOverdue: Math.max(0, -delta), daysUntil: Math.max(0, delta) }
+}
+
+/**
+ * How many pages are due, without reading any page. Cheap enough for every
+ * overview request; the desktop shell can use it to decide when to notify.
+ */
+export function countRevisitDue(snapshot: WikiSnapshot, today: string): { dueCount: number; overdueCount: number } {
+  let dueCount = 0
+  let overdueCount = 0
+  for (const state of snapshot.revisits.values()) {
+    const { status } = describeRevisit(state, today)
+    if (status === 'overdue') overdueCount += 1
+    if (status === 'overdue' || status === 'today') dueCount += 1
+  }
+  return { dueCount, overdueCount }
+}
+
 function compareDue(a: RevisitItem, b: RevisitItem): number {
   return b.daysOverdue - a.daysOverdue || a.count - b.count || a.id.localeCompare(b.id)
 }
@@ -738,14 +769,7 @@ export function planRevisit(wikiDir: string, today: string, options: PlanOptions
     const state = snapshot.revisits.get(id)
     if (!state) continue
 
-    const delta = daysBetween(today, state.next)
-    const status: RevisitStatus = state.paused
-      ? 'paused'
-      : delta < 0
-        ? 'overdue'
-        : delta === 0
-          ? 'today'
-          : 'upcoming'
+    const { status, daysOverdue, daysUntil } = describeRevisit(state, today)
 
     const item: RevisitItem = {
       id,
@@ -759,8 +783,8 @@ export function planRevisit(wikiDir: string, today: string, options: PlanOptions
       count: state.count,
       ...(state.last ? { last: state.last } : {}),
       paused: Boolean(state.paused),
-      daysOverdue: Math.max(0, -delta),
-      daysUntil: Math.max(0, delta),
+      daysOverdue,
+      daysUntil,
     }
 
     if (status === 'paused') paused.push(item)

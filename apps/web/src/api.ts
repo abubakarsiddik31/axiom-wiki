@@ -221,6 +221,9 @@ export const api = {
     text?: string
     tags?: string[]
     note?: string
+    title?: string
+    capturedAt?: string
+    anchor?: { kind: 'time'; seconds: number; label?: string }
   }) => runAction<ScoutShareResult>('scout/share', input),
 
   drainScout: (options: { ingest?: boolean; limit?: number } = {}) =>

@@ -26,6 +26,15 @@ import { savePage } from '../../src/core/page-ops.js'
 import { capture } from '../../src/core/inbox.js'
 import { loadState, recordIngest, saveState } from '../../src/core/state.js'
 import { buildWikiSnapshot } from '../../src/core/snapshot.js'
+import {
+  addDays,
+  countRevisitDue,
+  localDate,
+  planRevisit,
+  setRevisitInRaw,
+  type RevisitState,
+} from '../../src/core/revisit.js'
+import { appendScoutEvent, queueShare, scoutSummary } from '../../src/core/scout.js'
 
 interface Seed {
   id: string
@@ -49,6 +58,9 @@ const entity = (slug: string, title: string, summary: string, tags: string[], bo
   tags,
   body,
 })
+
+/** An 11-character id that looks like a YouTube video and points nowhere real. */
+const RAFT_TALK_ID = 'e2eRaftTalk'
 
 const CURATED: Seed[] = [
   concept(
@@ -266,7 +278,12 @@ Relevant to [[concepts/replication]] and to producers in [[entities/kafka]].`,
 
 The paper argues that consensus should be designed for understandability. It decomposes the problem into leader election, log replication and safety, and reports a user study in which students learned Raft faster than Paxos.
 
-Key pages: [[concepts/raft-consensus]], [[concepts/leader-election]], [[entities/diego-ongaro]].`,
+Key pages: [[concepts/raft-consensus]], [[concepts/leader-election]], [[entities/diego-ongaro]].
+
+## My notes
+
+- [12:34](https://youtu.be/${RAFT_TALK_ID}?t=754) The moment the speaker shows why randomised timeouts stop split votes.
+- Compare this with the Paxos walkthrough before the reading group.`,
   },
   {
     id: 'sources/dynamo-paper',
@@ -348,6 +365,56 @@ export const FIXTURE = {
   ingestedSources: 2,
   searchTerm: 'tombstone',
   searchHit: 'Apache Cassandra',
+  /** What the Revisit page and the nav badge show right after seeding. */
+  revisit: {
+    due: 5,
+    overdue: 4,
+    upcoming: 3,
+    paused: 1,
+    scheduled: 9,
+    /** Most overdue first: the card the Revisit page opens on. */
+    firstCard: 'In Search of an Understandable Consensus Algorithm',
+    videoJump: `https://youtu.be/${RAFT_TALK_ID}?t=754`,
+    /** A page that carries no schedule, for the enroll flow. */
+    unscheduled: 'entities/spanner',
+  },
+  scout: { queued: 2, running: 1, done: 1, failed: 1, total: 5 },
+}
+
+interface RevisitSeed {
+  id: string
+  /** Days from today: negative is overdue. */
+  offset: number
+  interval: number
+  count: number
+  /** Days before today of the last review. */
+  lastAgo?: number
+  paused?: boolean
+}
+
+/**
+ * The spaced-revisit fixture. Pages are existing ones, so adding a schedule
+ * never changes a page count the other cases assert.
+ */
+const REVISIT_PLAN: RevisitSeed[] = [
+  // Due, most overdue first (the order the Revisit page serves them in).
+  { id: 'sources/raft-paper', offset: -9, interval: 1, count: 0 },
+  { id: 'sources/dynamo-paper', offset: -4, interval: 7, count: 2, lastAgo: 11 },
+  { id: 'concepts/paxos', offset: -2, interval: 14, count: 3, lastAgo: 16 },
+  { id: 'entities/etcd', offset: -1, interval: 1, count: 0 },
+  { id: 'concepts/quorum', offset: 0, interval: 3, count: 1, lastAgo: 3 },
+  // Upcoming, soonest first.
+  { id: 'concepts/replication', offset: 1, interval: 1, count: 1, lastAgo: 0 },
+  { id: 'concepts/sharding', offset: 3, interval: 3, count: 2, lastAgo: 0 },
+  { id: 'analyses/raft-vs-paxos', offset: 9, interval: 7, count: 4, lastAgo: 0 },
+  // Paused (it would be overdue if it were not).
+  { id: 'concepts/gossip-protocol', offset: -3, interval: 7, count: 2, lastAgo: 10, paused: true },
+]
+
+/** The `source_url` clip header on a raw file is what a Revisit card links back to. */
+const RAW_SOURCE_URLS: Record<string, string> = {
+  'raft-paper.md': `https://youtu.be/${RAFT_TALK_ID}`,
+  'dynamo-paper.md': 'https://example.invalid/dynamo-paper',
 }
 
 export interface SeedOptions {
@@ -409,13 +476,17 @@ export async function seedProject(
 
   // Raw sources: two have been compiled (log entry + state), one is waiting.
   const rawDir = path.join(wikiDir, 'raw')
+  const clipped = (file: string, body: string) => `---\nsource_url: ${RAW_SOURCE_URLS[file]}\n---\n\n${body}`
   fs.writeFileSync(
     path.join(rawDir, 'raft-paper.md'),
-    '# In Search of an Understandable Consensus Algorithm\n\nRaft is a consensus algorithm for managing a replicated log.\n',
+    clipped(
+      'raft-paper.md',
+      '# In Search of an Understandable Consensus Algorithm\n\nRaft is a consensus algorithm for managing a replicated log.\n',
+    ),
   )
   fs.writeFileSync(
     path.join(rawDir, 'dynamo-paper.md'),
-    "# Dynamo\n\nDynamo is Amazon's highly available key-value store.\n",
+    clipped('dynamo-paper.md', "# Dynamo\n\nDynamo is Amazon's highly available key-value store.\n"),
   )
   fs.writeFileSync(path.join(rawDir, 'spanner-notes.txt'), 'Spanner notes that have not been ingested yet.\n')
 
@@ -436,11 +507,115 @@ export async function seedProject(
   await updateIndex(wikiDir)
   await updateMOC(wikiDir)
 
+  // The two compiled source pages cite their raw file, as a real ingest records.
+  setSources(wikiDir, 'sources/raft-paper', ['raft-paper.md'])
+  setSources(wikiDir, 'sources/dynamo-paper', ['dynamo-paper.md'])
+  resetRevisitFixture(wikiDir)
+  seedScoutQueue(wikiDir)
+
   initGit(wikiDir)
 
   const snapshot = buildWikiSnapshot(wikiDir)
-  verifyFixture(snapshot, bulk)
+  verifyFixture(wikiDir, snapshot, bulk)
   return { wikiDir, pages: snapshot.pages.length }
+}
+
+function setSources(wikiDir: string, id: string, sources: string[]): void {
+  const abs = path.join(wikiDir, 'wiki/pages', `${id}.md`)
+  const parsed = matter(fs.readFileSync(abs, 'utf-8'))
+  fs.writeFileSync(abs, matter.stringify(parsed.content, { ...parsed.data, sources }), 'utf-8')
+}
+
+/**
+ * Puts every `revisit` schedule back to the fixture state, through the same
+ * frontmatter writer the product uses: the planned pages get their schedule and
+ * any other page loses one. The runner calls this between write cases so each
+ * of them starts from the same queue, whatever ran before it.
+ */
+export function resetRevisitFixture(wikiDir: string, today: string = localDate()): void {
+  const planned = new Map(REVISIT_PLAN.map((entry) => [entry.id, entry]))
+  const ids = new Set([...planned.keys(), ...buildWikiSnapshot(wikiDir).revisits.keys()])
+  for (const id of ids) {
+    const abs = path.join(wikiDir, 'wiki/pages', `${id}.md`)
+    if (!fs.existsSync(abs)) continue
+    const entry = planned.get(id)
+    const state: RevisitState | null = entry
+      ? {
+          next: addDays(today, entry.offset),
+          interval: entry.interval,
+          count: entry.count,
+          ...(entry.lastAgo === undefined ? {} : { last: addDays(today, -entry.lastAgo) }),
+          ...(entry.paused ? { paused: true } : {}),
+        }
+      : null
+    const raw = fs.readFileSync(abs, 'utf-8')
+    const next = setRevisitInRaw(raw, state)
+    if (next === null) throw new Error(`could not set the revisit schedule on ${id}`)
+    if (next !== raw) fs.writeFileSync(abs, next, 'utf-8')
+  }
+}
+
+/**
+ * Scout items in every state, written through the real queue functions. No
+ * worker runs in the suite, so nothing moves them afterwards.
+ */
+function seedScoutQueue(wikiDir: string): void {
+  const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+  const share = (input: Parameters<typeof queueShare>[1]) => {
+    const [item] = queueShare(wikiDir, { source: 'share', ...input }).added
+    if (!item) throw new Error('seed: a scout item was not queued')
+    return item
+  }
+
+  const waiting = share({
+    url: 'https://example.invalid/articles/queued-reading',
+    title: 'Queued reading list',
+    tags: ['read-later'],
+    note: 'Waiting for the next drain',
+  })
+  share({ url: 'https://example.invalid/articles/second-in-line', tags: ['todo'] })
+  const running = share({
+    url: `https://youtu.be/${RAFT_TALK_ID}?t=754`,
+    title: 'Raft explained in 40 minutes',
+    note: 'Why randomised timeouts avoid split votes',
+    capturedAt: at(30),
+    anchor: { kind: 'time', seconds: 754, label: 'randomised timeouts' },
+    tags: ['consensus'],
+  })
+  const done = share({
+    url: 'https://example.invalid/articles/compiled-already',
+    title: 'A page that was compiled',
+    note: 'Landed in the wiki',
+  })
+  const failed = share({
+    url: 'https://example.invalid/articles/blocked',
+    title: 'A page that blocked the clip',
+    note: 'Needs a manual copy',
+  })
+
+  appendScoutEvent(wikiDir, {
+    type: 'requeue',
+    at: at(25),
+    id: waiting.id,
+    message: 'Waiting for another compile to finish',
+  })
+  appendScoutEvent(wikiDir, { type: 'start', at: at(20), id: running.id })
+  appendScoutEvent(wikiDir, {
+    type: 'progress',
+    at: at(19),
+    id: running.id,
+    phase: 'transcribing',
+    message: 'Reading captions, chunk 2 of 3',
+  })
+  appendScoutEvent(wikiDir, { type: 'start', at: at(15), id: done.id })
+  appendScoutEvent(wikiDir, {
+    type: 'done',
+    at: at(14),
+    id: done.id,
+    result: { pages: ['sources/raft-paper'], filename: 'raft-paper.md', tags: [] },
+  })
+  appendScoutEvent(wikiDir, { type: 'start', at: at(10), id: failed.id })
+  appendScoutEvent(wikiDir, { type: 'failed', at: at(9), id: failed.id, error: 'Could not fetch the page: HTTP 403' })
 }
 
 function backdate(wikiDir: string, pagePath: string, date: string): void {
@@ -468,7 +643,7 @@ function nullDevice(): string {
   return process.platform === 'win32' ? 'NUL' : '/dev/null'
 }
 
-function verifyFixture(snapshot: ReturnType<typeof buildWikiSnapshot>, bulk: number): void {
+function verifyFixture(wikiDir: string, snapshot: ReturnType<typeof buildWikiSnapshot>, bulk: number): void {
   const problems: string[] = []
   const expectedPages = FIXTURE.curatedPages + (bulk > 0 ? bulk + 1 : 0) + FIXTURE.inboxNotes
   if (snapshot.pages.length !== expectedPages) {
@@ -482,6 +657,34 @@ function verifyFixture(snapshot: ReturnType<typeof buildWikiSnapshot>, bulk: num
   if (orphans.length !== 1 || orphans[0] !== FIXTURE.orphanPage) {
     problems.push(`expected only ${FIXTURE.orphanPage} as a non-inbox orphan, found ${JSON.stringify(orphans)}`)
   }
+
+  const today = localDate()
+  const plan = planRevisit(wikiDir, today, { snapshot })
+  const { dueCount, overdueCount } = countRevisitDue(snapshot, today)
+  const want = FIXTURE.revisit
+  const got = {
+    due: dueCount,
+    overdue: overdueCount,
+    upcoming: plan.upcomingCount,
+    paused: plan.pausedCount,
+    scheduled: plan.scheduled,
+  }
+  for (const key of Object.keys(got) as Array<keyof typeof got>) {
+    if (got[key] !== want[key]) problems.push(`expected ${want[key]} revisit ${key}, found ${got[key]}`)
+  }
+  if (plan.due[0]?.title !== want.firstCard) {
+    problems.push(`expected the first revisit card to be “${want.firstCard}”, found “${plan.due[0]?.title}”`)
+  }
+  if (snapshot.revisits.has(want.unscheduled)) problems.push(`${want.unscheduled} must stay unscheduled`)
+
+  const scout = scoutSummary(wikiDir)
+  const scoutGot = { queued: scout.pending, running: scout.running, done: scout.done, failed: scout.failed, total: scout.total }
+  for (const key of Object.keys(scoutGot) as Array<keyof typeof scoutGot>) {
+    if (scoutGot[key] !== FIXTURE.scout[key]) {
+      problems.push(`expected ${FIXTURE.scout[key]} scout ${key}, found ${scoutGot[key]}`)
+    }
+  }
+
   if (problems.length > 0) throw new Error(`seed fixture drifted: ${problems.join('; ')}`)
 }
 

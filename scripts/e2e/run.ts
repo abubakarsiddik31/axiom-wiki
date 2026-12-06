@@ -23,7 +23,7 @@ import os from 'os'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { seedProject } from './seed.js'
+import { FIXTURE, resetRevisitFixture, seedProject } from './seed.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const PORT = Number(process.env['E2E_PORT'] ?? 17170)
@@ -251,6 +251,42 @@ function printTable(results: CaseResult[]): void {
   process.stdout.write(`\n${results.length - failed}/${results.length} passed\n`)
 }
 
+// ── Revisit fixture reset ───────────────────────────────────────────────────
+
+/**
+ * The Revisit cases rate, snooze and pause pages in a queue every case shares,
+ * so each write case starts from the seeded schedule again. The schedule lives
+ * in page frontmatter; this rewrites it and waits until the server's cache has
+ * picked the change up.
+ */
+async function resetRevisit(wikiDir: string): Promise<void> {
+  resetRevisitFixture(wikiDir)
+  const want = FIXTURE.revisit
+  const deadline = Date.now() + 15_000
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(`${BASE_URL}/api/v1/revisit`)
+      const plan = (await res.json()) as { dueCount: number; scheduled: number; pausedCount: number }
+      if (plan.dueCount === want.due && plan.scheduled === want.scheduled && plan.pausedCount === want.paused) return
+    } catch {
+      /* keep polling */
+    }
+    await new Promise((resolve) => setTimeout(resolve, 150))
+  }
+  throw new Error('the server did not pick up the reset revisit schedule within 15s')
+}
+
+/** Case ids under one suite directory, from the spec files. */
+function caseIdsOf(suite: string): string[] {
+  const dir = path.join(ROOT, '.portolan/qa/cases', suite)
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .map((name) => `${suite}/${name.slice(0, -'.json'.length)}`)
+}
+
 // ── Main ────────────────────────────────────────────────────────────────────
 
 async function main(): Promise<number> {
@@ -298,22 +334,47 @@ async function main(): Promise<number> {
     // integrity check warns after a clean sync in portolan 0.5.0.
     portolan(['qa', 'sync'], true)
 
-    const selections: string[][] =
-      args.cases.length > 0
-        ? [args.cases.flatMap((id) => ['--case', id])]
-        : (args.suites.length > 0 ? args.suites : [...SUITES]).map((suite) => ['--suite', suite])
+    // Read cases run as one selection. Write cases mutate the shared wiki, so
+    // each one runs alone after the revisit schedule is put back.
+    const suites = args.suites.length > 0 ? args.suites : [...SUITES]
+    const plan: Array<{ selection: string[]; reset: boolean }> = []
+    if (args.cases.length > 0) {
+      for (const id of args.cases) plan.push({ selection: ['--case', id], reset: id.startsWith('write/') })
+    } else {
+      for (const suite of suites) {
+        if (suite === 'write') {
+          for (const id of caseIdsOf('write')) plan.push({ selection: ['--case', id], reset: true })
+        } else {
+          plan.push({ selection: ['--suite', suite], reset: false })
+        }
+      }
+    }
 
     const all: CaseResult[] = []
     let ok = true
-    for (const selection of selections) {
-      const run = runPortolanSelection(selection, args.repeat)
+    for (const step of plan) {
+      if (step.reset) await resetRevisit(path.join(projectDir, 'axiom'))
+      const run = runPortolanSelection(step.selection, args.repeat)
       all.push(...run.results)
       ok = ok && run.ok
-      if (!run.ok) log(`selection ${selection.join(' ')} failed (run ${run.runId})`)
+      if (!run.ok) log(`selection ${step.selection.join(' ')} failed (run ${run.runId})`)
     }
     printTable(all)
     if (all.length === 0) {
       log('no cases ran')
+      ok = false
+    }
+    // A case file that did not run must fail the run, not shrink it. Portolan
+    // marks a case orphaned when its file was missing during an earlier sync
+    // (for example after switching branches) and keeps it orphaned when the
+    // file comes back, so those cases are skipped without any error. Deleting
+    // .portolan/state/qa.db resets that.
+    const expected = args.cases.length > 0 ? args.cases : suites.flatMap((suite) => caseIdsOf(suite))
+    const ran = new Set(all.map((r) => r.case_id))
+    const notRun = expected.filter((id) => !ran.has(id))
+    if (notRun.length > 0) {
+      log(`${notRun.length} case file(s) did not run: ${notRun.join(', ')}`)
+      log('Portolan may have marked them orphaned in an earlier sync; delete .portolan/state/qa.db and rerun')
       ok = false
     }
     exitCode = ok && all.every((r) => r.status === 'pass') ? 0 : 1

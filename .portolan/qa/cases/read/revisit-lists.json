@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "read/revisit-lists",
+  "title": "Coming up and Paused list the scheduled pages in order",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/revisit"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/revisit"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "link",
+        "name_re": "Replication tomorrow",
+        "ctx": "Coming up"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "SCHEDULED"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "Replication tomorrow · every 1d$",
+        "ctx": "Coming up"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "Sharding in 3 days · every 3d$",
+        "ctx": "Coming up"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "Raft vs Paxos in 9 days · every 7d$",
+        "ctx": "Coming up"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "Gossip Protocol",
+        "ctx": "Paused"
+      }
+    },
+    {
+      "visible": {
+        "role": "button",
+        "name": "Resume Gossip Protocol",
+        "ctx": "Paused"
+      }
+    }
+  ],
+  "fixtures": []
+}

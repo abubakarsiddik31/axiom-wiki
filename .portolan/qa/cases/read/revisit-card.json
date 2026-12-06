@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "read/revisit-card",
+  "title": "The review card shows the page, the reader's notes and the way back to the video",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/revisit"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/revisit"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "In Search of an Understandable Consensus Algorithm"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "9 DAYS OVERDUE"
+      }
+    },
+    {
+      "text": {
+        "contains": "5 CARDS"
+      }
+    },
+    {
+      "text": {
+        "contains": "Summary of the Raft paper by Ongaro and Ousterhout."
+      }
+    },
+    {
+      "text": {
+        "contains": "The moment the speaker shows why randomised timeouts stop split votes."
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "12:34"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "WATCH FROM 12:34"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "OPEN PAGE"
+      }
+    },
+    {
+      "visible": {
+        "role": "button",
+        "name_re": "^GOOD"
+      }
+    }
+  ],
+  "fixtures": []
+}

@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "write/revisit-pause-resume",
+  "title": "Pausing a card lists it under Paused and Resume brings it back",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/revisit"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "revisit/pause and revisit/resume have no verified ops yet"
+  },
+  "steps": [
+    {
+      "goto": "/revisit"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "In Search of an Understandable Consensus Algorithm"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "PAUSE"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "In Search of an Understandable Consensus Algorithm: paused. Resume it below."
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "link",
+        "name": "In Search of an Understandable Consensus Algorithm",
+        "ctx": "Paused"
+      }
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "link",
+        "name": "Revisit 4"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "Resume In Search of an Understandable Consensus Algorithm"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "In Search of an Understandable Consensus Algorithm: resumed."
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "link",
+        "name": "Revisit 5"
+      }
+    },
+    {
+      "absent": {
+        "role": "link",
+        "name": "In Search of an Understandable Consensus Algorithm",
+        "ctx": "Paused"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "Gossip Protocol",
+        "ctx": "Paused"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "write/revisit-keyboard",
+  "title": "Keys 2 and 1 rate the open card",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/revisit"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "revisit/rate has no verified op yet"
+  },
+  "steps": [
+    {
+      "goto": "/revisit"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "In Search of an Understandable Consensus Algorithm"
+      }
+    },
+    {
+      "do": "press",
+      "key": "2",
+      "target": {
+        "role": "link",
+        "name": "OPEN PAGE"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "In Search of an Understandable Consensus Algorithm: back in 3 days."
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "Dynamo: Amazon's Highly Available Key-value Store"
+      }
+    },
+    {
+      "do": "press",
+      "key": "1",
+      "target": {
+        "role": "link",
+        "name": "OPEN PAGE"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Dynamo: Amazon's Highly Available Key-value Store: back tomorrow."
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Paxos"
+      }
+    },
+    {
+      "text": {
+        "contains": "2 REVIEWED THIS SESSION"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "Revisit 3"
+      }
+    }
+  ]
+}

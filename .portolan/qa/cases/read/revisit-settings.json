@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "read/revisit-settings",
+  "title": "Settings shows the Revisit panel with its defaults (nothing is saved)",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/settings"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/settings"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "Resurface what you captured"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "AUTO-ENROLL ON"
+      }
+    },
+    {
+      "visible": {
+        "role": "checkbox",
+        "name": "Schedule captured links automatically"
+      }
+    },
+    {
+      "value": {
+        "target": {
+          "role": "spinbutton",
+          "name": "CARDS AT A TIME"
+        },
+        "equals": "10"
+      }
+    },
+    {
+      "visible": {
+        "role": "button",
+        "name": "SAVE",
+        "ctx": "Resurface what you captured"
+      }
+    }
+  ],
+  "fixtures": []
+}

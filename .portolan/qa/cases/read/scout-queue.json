@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "read/scout-queue",
+  "title": "Scout lists seeded items with their progress, notes and timestamps",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/scout"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/scout"
+    },
+    {
+      "await": "text",
+      "contains": "Hand-offs, in order"
+    },
+    {
+      "await": "text",
+      "contains": "Raft explained in 40 minutes"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "transcribing"
+      }
+    },
+    {
+      "text": {
+        "contains": "Reading captions, chunk 2 of 3"
+      }
+    },
+    {
+      "text": {
+        "contains": "Waiting for another compile to finish"
+      }
+    },
+    {
+      "text": {
+        "contains": "Why randomised timeouts avoid split votes"
+      }
+    },
+    {
+      "text": {
+        "contains": "12:34"
+      }
+    },
+    {
+      "text": {
+        "contains": "Could not fetch the page: HTTP 403"
+      }
+    },
+    {
+      "text": {
+        "contains": "Needs a manual copy"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "sources/raft-paper"
+      }
+    },
+    {
+      "visible": {
+        "role": "button",
+        "name": "Retry https://example.invalid/articles/blocked"
+      }
+    }
+  ],
+  "fixtures": []
+}

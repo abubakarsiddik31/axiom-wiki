@@ -96,6 +96,13 @@ Cases are JSON files in `.portolan/qa/cases/<suite>/`. The `read` suite runs fir
 2. `portolan qa run --case read/<name> --allow-unverified` against the served wiki. Failure evidence (`view.txt`, `text.txt`, `result.json`) lands in `.portolan/state/qa/runs/`.
 3. If the seed changes a number a case asserts, update `FIXTURE` and the case together; `seedProject` fails loudly when the fixture drifts.
 
+The seed also carries spaced-revisit and Scout data, so the Revisit and Scout pages have something to show:
+
+- Nine existing pages get a `revisit:` schedule (five due with 9, 4, 2, 1 and 0 days overdue, three upcoming, one paused), so no page count changes. The most overdue card is `sources/raft-paper`: it has a `## My notes` block with a YouTube `?t=754` link and its raw file carries a `source_url`. `entities/spanner` stays unscheduled for the enroll flow. Dates are relative to the day of the run.
+- Five Scout queue items (two queued, one running with a phase and message, one compiled, one failed) are written through `queueShare` and `appendScoutEvent`; no worker runs.
+- The `write` cases that touch Revisit rate, snooze and pause a queue they all share, so the runner runs each write case on its own and calls `resetRevisitFixture` first, waiting until `/api/v1/revisit` reflects it. If you run a write case by hand against `pnpm e2e --serve`, restart the server (or call that function) between runs.
+- Notes for authoring: `press` acts on a `target` locator (default: the first textbox), so give it one, for example a link on the page; `select` takes the option value, not its label; `check`/`uncheck` do not fire React's onChange on controlled checkboxes, so use `click`; and `ordinal` is zero-based.
+
 `.portolan/config.json`, the policy, maps and `qa/` specs are committed. `.portolan/state/` (database, traces, evidence) is ignored. Cases are drafts in a fresh clone, so the runner uses `--allow-unverified`. The CI job is `.github/workflows/e2e.yml` and runs on manual dispatch.
 
 ---

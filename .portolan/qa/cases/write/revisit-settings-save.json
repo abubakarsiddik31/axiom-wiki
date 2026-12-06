@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "write/revisit-settings-save",
+  "title": "Turning automatic scheduling off saves and sticks across a reload",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/settings"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "settings/save has no verified op yet"
+  },
+  "steps": [
+    {
+      "goto": "/settings"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "checkbox",
+        "name": "Schedule captured links automatically"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "checkbox",
+        "name": "Schedule captured links automatically"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "SAVE",
+        "ctx": "Resurface what you captured"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Revisit settings saved."
+    },
+    {
+      "goto": "/settings"
+    },
+    {
+      "await": "text",
+      "contains": "AUTO-ENROLL OFF"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "checkbox",
+        "name": "Schedule captured links automatically"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "SAVE",
+        "ctx": "Resurface what you captured"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Revisit settings saved."
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "AUTO-ENROLL ON"
+      }
+    }
+  ]
+}

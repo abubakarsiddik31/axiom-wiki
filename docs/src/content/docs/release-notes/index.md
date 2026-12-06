@@ -9,6 +9,7 @@ Highlights and upgrade notes for each release, newest first. For the complete li
 
 | Version | Highlights |
 | :-- | :-- |
+| [v0.10.0](/axiom-wiki/release-notes/v0-10-0/) | Capture from Chrome, resurface with Revisit, and a security fix for embeddings API keys. |
 | [v0.9.3](/axiom-wiki/release-notes/v0-9-3/) | A web app you can edit in, conversations in Ask, bulk import and Scout intake, and a security pass over everything that listens on a port. |
 | [v0.8.0](/axiom-wiki/release-notes/v0-8-0/) | One-command authentication — sign in to OpenAI with OAuth, no API key juggling. |
 | [v0.7.0](/axiom-wiki/release-notes/v0-7-0/) | Hybrid Semantic Search — Conceptual understanding for your AI agent. |

@@ -13,7 +13,7 @@ import { withRetry } from '../../core/retry.js'
 import { scaffoldWiki } from '../../core/wiki.js'
 import { createAxiomAgent } from '../../agent/index.js'
 import { reindexWiki } from '../../core/indexing.js'
-import { getKnownDimensions, probeEmbeddingDimensions, getDefaultModel } from '../../core/embeddings.js'
+import { getKnownDimensions, probeEmbeddingDimensions, getDefaultModel, defaultEmbeddingProviderFor } from '../../core/embeddings.js'
 import { fetchOllamaModels, ollamaModelsToSelectItems, pullOllamaModel, formatPullProgress, OLLAMA_SUGGESTED_MODELS, type OllamaModel } from '../../core/ollama.js'
 import { fetchOpenRouterModels, pickPopularModels, formatModelLabel, type OpenRouterModel } from '../../core/openrouter.js'
 
@@ -123,8 +123,10 @@ export function InitScreen({ onExit }: { onExit?: () => void }) {
           ? { provider: provider!, apiKey: '', model: finalModel, wikiDir: expandedWiki, rawDir: expandedRaw, ollamaBaseUrl: ollamaUrl.trim() + '/v1' }
           : { provider: provider!, apiKey, model: finalModel, wikiDir: expandedWiki, rawDir: expandedRaw }
 
-        if (enableEmbeddings) {
-          const embProvider = (provider === 'google' || provider === 'openai' || provider === 'ollama') ? provider : 'google'
+        // Only providers with their own embeddings are enabled here (the 6.5 step
+        // turns it off for the rest), so the chat key never goes to another vendor.
+        const embProvider = enableEmbeddings ? defaultEmbeddingProviderFor(provider!) : null
+        if (embProvider) {
           const embModel = getDefaultModel(embProvider)
           const knownDim = getKnownDimensions(embModel, embProvider) || (embProvider === 'openai' ? 1536 : 768)
           configToSave.embeddings = {
@@ -133,10 +135,13 @@ export function InitScreen({ onExit }: { onExit?: () => void }) {
             dimensions: knownDim
           }
           try {
-            const probedDim = await probeEmbeddingDimensions(configToSave)
+            const probedDim = await probeEmbeddingDimensions(configToSave, 3000, (reason) => {
+              addLog(`⚠ Could not probe the embedding size (${reason}); using ${knownDim}.`)
+            })
             configToSave.embeddings.dimensions = probedDim
-          } catch {
-            // Keep knownDim fallback
+          } catch (err) {
+            addLog(`⚠ Semantic search not enabled: ${err instanceof Error ? err.message : String(err)}`)
+            delete configToSave.embeddings
           }
         }
 
@@ -165,10 +170,10 @@ export function InitScreen({ onExit }: { onExit?: () => void }) {
         await scaffoldWiki(expandedWiki)
         addLog('✓ Wiki structure created')
 
-        if (enableEmbeddings) {
+        if (configToSave.embeddings) {
           addLog('⠸ Initializing semantic index...')
-          await reindexWiki(configToSave)
-          addLog('✓ Semantic index initialized')
+          const indexed = await reindexWiki(configToSave)
+          addLog(indexed.warning ? `⚠ ${indexed.warning}` : '✓ Semantic index initialized')
         }
 
         const rawFiles = fs.existsSync(expandedRaw)
@@ -759,6 +764,30 @@ export function InitScreen({ onExit }: { onExit?: () => void }) {
         </Box>
         <Box marginTop={1}>
           <Text color="gray">Drop your source files here (PDFs, markdown, etc.)</Text>
+        </Box>
+      </Box>
+    )
+  }
+
+  if (step === 6.5 && provider && !defaultEmbeddingProviderFor(provider)) {
+    // This chat provider has no embeddings of its own. Using another vendor's
+    // would need a key the user has not entered, so semantic search stays off.
+    return (
+      <Box flexDirection="column" padding={1}>
+        <Text bold>Semantic Search</Text>
+        <Box marginTop={1} flexDirection="column">
+          <Text color="gray">{PROVIDERS[provider].label} does not offer embeddings, so search will use keywords only for now.</Text>
+          <Text color="gray">To turn on semantic search later, run <Text color="cyan">axiom-wiki embed --setup</Text> and add an embeddings key for Google, OpenAI, or a local Ollama.</Text>
+          <Text color="gray">Your {PROVIDERS[provider].label} key is never sent to another provider.</Text>
+        </Box>
+        <Box marginTop={1}>
+          <SelectInput
+            items={[{ label: 'Continue', value: 'continue' }]}
+            onSelect={() => {
+              setEnableEmbeddings(false)
+              setStep(7)
+            }}
+          />
         </Box>
       </Box>
     )

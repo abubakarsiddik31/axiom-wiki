@@ -13,7 +13,7 @@ import {
 import { clipUrl } from './clip.js'
 import { parseYouTubeUrl } from './youtube.js'
 import { updateIndex, updateMOC, appendLog, snapshotWiki, diffWiki } from './wiki.js'
-import { indexWikiPage, persistOrama } from './indexing.js'
+import { indexPagesBestEffort } from './indexing.js'
 import { calcCost, appendUsageLog } from './usage.js'
 import { loadIgnorePatterns } from './watcher.js'
 import {
@@ -39,12 +39,16 @@ export interface IngestFileResult {
   changes: Array<{ path: string; type: 'created' | 'modified' }>
   usage: { inputTokens: number; outputTokens: number; costUsd: number | null } | null
   error?: string
+  /** Non-fatal problems, e.g. semantic indexing skipped. The ingest itself succeeded. */
+  warnings?: string[]
 }
 
 export interface IngestRunResult {
   files: IngestFileResult[]
   pages: string[]
   summary: string
+  /** Distinct warnings across all files, each listed once per run. */
+  warnings: string[]
 }
 
 export interface IngestRequest {
@@ -240,7 +244,7 @@ export async function ingest(
 
     if (targets.length === 0) {
       status('No new or changed sources.')
-      return { files: [], pages: [], summary: 'No new or changed sources.' }
+      return { files: [], pages: [], summary: 'No new or changed sources.', warnings: [] }
     }
 
     const agent = createAxiomAgent(config)
@@ -261,7 +265,9 @@ export async function ingest(
     const succeeded = files.length - failed
     const summary = `Ingest complete — ${succeeded} succeeded, ${failed} failed.`
     status(summary)
-    return { files, pages: [...new Set(allPages)], summary }
+    const warnings = [...new Set(files.flatMap((file) => file.warnings ?? []))]
+    for (const warning of warnings) status(`⚠ ${warning}`)
+    return { files, pages: [...new Set(allPages)], summary, warnings }
   } finally {
     releaseLock(config.wikiDir)
   }
@@ -332,16 +338,13 @@ async function ingestOne(
     await updateIndex(config.wikiDir)
     await updateMOC(config.wikiDir)
 
+    // Indexing is best effort (a page is still readable without a vector), but
+    // a failure is reported on the result instead of vanishing.
+    const warnings: string[] = []
     if (config.embeddings && config.embeddings.provider !== 'none') {
       status('Updating semantic index…')
-      for (const page of pages) {
-        try {
-          await indexWikiPage(config, page)
-        } catch {
-          // Indexing is best effort — a page is still readable without a vector.
-        }
-      }
-      await persistOrama(config)
+      const indexing = await indexPagesBestEffort(config, pages)
+      if (indexing.warning) warnings.push(indexing.warning)
     }
 
     await appendLog(config.wikiDir, filename, 'ingest')
@@ -371,6 +374,7 @@ async function ingestOne(
       pages,
       changes: diffWiki(before, config.wikiDir),
       usage: { inputTokens, outputTokens, costUsd },
+      ...(warnings.length > 0 ? { warnings } : {}),
     }
   } catch (err: unknown) {
     const message = err instanceof ConversionError

@@ -714,6 +714,7 @@ export async function handleAction(
             if (!signal.aborted) log(`Indexed ${indexed} / ${total} pages`)
           },
         })
+        if (result.warning) log(`⚠ ${result.warning}`)
         return result
       } finally {
         releaseLock(config.wikiDir)

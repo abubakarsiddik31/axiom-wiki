@@ -432,7 +432,9 @@ export async function handleApi(
       const records = await listSources(config.wikiDir)
       const state = loadState(config.wikiDir)
       const rawFiles = fs.existsSync(config.rawDir)
-        ? fs.readdirSync(config.rawDir).filter((name) => fs.statSync(path.join(config.rawDir, name)).isFile())
+        ? fs
+            .readdirSync(config.rawDir)
+            .filter((name) => !name.startsWith('.') && fs.statSync(path.join(config.rawDir, name)).isFile())
         : []
       sendJson(
         res,

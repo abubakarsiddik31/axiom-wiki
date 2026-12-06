@@ -101,6 +101,18 @@ describe('action API', () => {
     expect(body.rawFiles).toContain('paper.pdf')
   })
 
+  it('does not count dotfiles in raw/ as sources', async () => {
+    fs.writeFileSync(path.join(wikiDir, 'raw', '.axiomignore'), '*.tmp\n')
+    try {
+      const sources = await (await fetch(`${base}/api/v1/sources`)).json()
+      expect(sources.rawFiles).toEqual(['paper.pdf'])
+      const overview = await (await fetch(`${base}/api/v1/overview`)).json()
+      expect(overview.status.rawSourceCount).toBe(1)
+    } finally {
+      fs.rmSync(path.join(wikiDir, 'raw', '.axiomignore'), { force: true })
+    }
+  })
+
   it('reports integrity without heredoc escaping issues', async () => {
     const res = await fetch(`${base}/api/v1/integrity`)
     expect(res.status).toBe(200)

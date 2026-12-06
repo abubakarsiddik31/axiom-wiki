@@ -1,0 +1,49 @@
+name: E2E
+
+# Manual for now: the suite drives a real browser through Portolan and is not
+# part of the required checks in ci.yml.
+on:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.28.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build CLI and web app
+        run: pnpm build:all
+
+      - name: Install Portolan
+        run: npm install -g @abubakarsiddiik/portolan@0.5.0
+
+      - name: Check the browser Portolan will use
+        run: |
+          google-chrome --version
+          portolan doctor
+
+      - name: Run the end-to-end suite
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: pnpm e2e --no-build
+
+      - name: Upload Portolan evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portolan-evidence
+          path: .portolan/state/qa/runs
+          if-no-files-found: ignore
+          retention-days: 7

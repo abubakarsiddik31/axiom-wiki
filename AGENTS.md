@@ -13,10 +13,13 @@ pnpm dev:web    # Vite dev server for apps/web on :1718, proxying /api → :1717
 pnpm dev:desktop        # Build and launch the experimental Electron shell (apps/desktop)
 pnpm build:desktop      # Compile the shell
 pnpm typecheck:desktop  # Type-check the shell (no Electron binary needed)
+pnpm build:extension    # Bundle the Chrome extension to apps/extension/dist (load unpacked)
+pnpm dev:extension      # Rebuild the extension on change
+pnpm typecheck:extension # Type-check the extension
 pnpm start      # Run compiled binary (node dist/bin/axiom-wiki.js)
 ```
 
-Tests: `pnpm test` (Vitest). Type-check with `pnpm build` (strict TypeScript compilation), `pnpm typecheck:web` for the frontend, and `pnpm typecheck:desktop` for the desktop shell.
+Tests: `pnpm test` (Vitest). Type-check with `pnpm build` (strict TypeScript compilation), `pnpm typecheck:web` for the frontend, `pnpm typecheck:desktop` for the desktop shell, and `pnpm typecheck:extension` for the Chrome extension.
 
 **Run `pnpm build` after every backend change and `pnpm typecheck:web` after every frontend change** to catch type errors early. The compiled output in `dist/` is what gets executed; the frontend is served from `dist/web`.
 
@@ -29,7 +32,7 @@ npx tsx bin/axiom-wiki.ts <command>   # e.g., status, query, ingest
 
 ## Architecture
 
-Axiom Wiki is an AI-powered CLI wiki tool. The repository is a pnpm workspace: the CLI package lives at the root, the web frontend in `apps/web`, and the experimental desktop shell in `apps/desktop` (see `pnpm-workspace.yaml`). The system has these main layers:
+Axiom Wiki is an AI-powered CLI wiki tool. The repository is a pnpm workspace: the CLI package lives at the root, the web frontend in `apps/web`, the experimental desktop shell in `apps/desktop`, and the Chrome extension in `apps/extension` (see `pnpm-workspace.yaml`). The system has these main layers:
 
 ### Entry & Routing
 - **`bin/axiom-wiki.ts`** — Launcher: runs the Node.js version preflight (`src/node-version.ts`, floor 22.13) and then dynamically imports `bin/cli.ts`, so an unsupported Node gets a plain message before heavy modules load. **`bin/cli.ts`** — Commander.js CLI entry point defining the commands (`init`, `ingest`, `import`, `query`, `threads`, `model`, `status`, `graph`, `serve`, `maintain`, `revisit`, `export`, `rerank`, `scout`, `lint`, `watch`, `clip`, `sources`, `review`, `autowiki`, `sync`, `start`, `mcp`, `setup-agent`, `embed`, `auth`). Defaults to the home screen if no command is given.
@@ -50,6 +53,9 @@ Axiom Wiki is an AI-powered CLI wiki tool. The repository is a pnpm workspace: t
 ### Desktop Shell (`apps/desktop/`)
 - **`apps/desktop/`** (`@axiom-wiki/desktop`, experimental) — a thin Electron shell: window, tray, lifecycle, and nothing else. It runs the Axiom server **in-process** (`startServer` with `buildServeOptions`, `127.0.0.1`, random port, `loopbackOnly`, `allowWrite`, Scout on) and loads the existing SPA from it. There is no second UI, no preload script, and no IPC. `src/main.ts` is the only file that imports Electron; the testable logic is pure and lives in `url-policy.ts` (origin from the bound address, navigation allow-list, hide-on-close), `startup.ts` (argv, config → ready/needs-setup), `scout-status.ts` (tray line), `smoke.ts` (readiness polling), and `pages.ts` (static setup/error pages). Tests are under `test/desktop/`. Security: sandboxed renderer, same-origin navigation only (other http/https links go to `shell.openExternal`), permissions denied by default. `--smoke` boots against a throwaway wiki and exits 0/1 (`pnpm --filter @axiom-wiki/desktop smoke`). Electron 45 downloads its binary on first run, not at install, so CI needs no skip flag; run `pnpm typecheck:desktop` after desktop changes. User docs: `docs/src/content/docs/guides/desktop.md`.
 - The shell consumes the root package through its `exports` map (`axiom-wiki/server`, `/config`, `/scout`, `/scout-runner`, `/lock`, `/wiki`, plus `/dist/*` and `/package.json`). `startServer` rejects on a listen error instead of exiting the process, `closeServer(server)` stops the server and everything it started, and `onScoutState` reports the Scout listener to an embedder. Keep the server free of `process.exit` so it stays embeddable.
+
+### Chrome Extension (`apps/extension/`)
+- **`apps/extension/`** (`@axiom-wiki/extension`, experimental) — a Manifest V3 extension that saves the current page to Scout. Bundled by `scripts/build.mjs` (esbuild, no minification because page functions are injected by source) into `dist/`; load that folder unpacked. **Only the service worker (`src/background.ts`) talks to the Scout listener** (`127.0.0.1`, token in `X-Scout-Token`); the popup and options page send it validated messages (`lib/messages.ts`: `parseRequest`, `isTrustedSender`, token-touching requests are options-page only). It never calls the main server's actions, only reads `GET /api/v1/scout` once to pair. Pure, tested logic lives in `src/lib/`: `url.ts` (classification, tracking params, private hosts), `share.ts` (the `POST /share` body, limits, anchor/clock), `transcript.ts` (json3/WebVTT, track choice), `capture.ts` (validating untrusted page results, content plan), `status.ts` (tracked items, badge, poll schedule/backoff), `pairing.ts`, `client.ts` (fetch-injected Scout client), `errors.ts`, `settings.ts`, `markdown.ts`. Page access is on demand through `activeTab` + `chrome.scripting.executeScript` (`src/page/inject.ts` functions must stay self-contained; `src/page/article.ts` wraps Readability and is injected only when "send page text" is on); there are no static content scripts and host permissions are `127.0.0.1`/`localhost` only. Everything read from a page is untrusted and re-validated; popup and options text is inserted with text nodes only (a test forbids `innerHTML`). Settings and recent saves live in `chrome.storage.local`, never sync. Tests are under `test/extension/` (including an integration test against a real `ScoutRunner` and `startServer`). User docs: `docs/src/content/docs/guides/chrome-extension.md`.
 
 ### CLI/UI Layer (`src/cli/`)
 - Built with **Ink 5 + React 18** (React for the terminal).

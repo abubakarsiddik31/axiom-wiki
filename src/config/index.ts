@@ -14,6 +14,13 @@ export interface RerankConfig {
   apiKey?: string
 }
 
+export interface RevisitConfig {
+  /** Enroll source pages captured from a link (Scout, clip, URL ingest) for revisiting. Default true. */
+  autoEnroll?: boolean
+  /** Most cards shown per day in the revisit queue and digest. Default 10, clamped to 1-100. */
+  dailyLimit?: number
+}
+
 export interface AxiomConfig {
   provider: 'google' | 'openai' | 'anthropic' | 'openrouter' | 'deepseek' | 'groq' | 'mistral' | 'xai' | 'ollama'
   apiKey: string
@@ -52,6 +59,8 @@ export interface AxiomConfig {
   }
   /** Candidate reranking before the evidence block is built. */
   rerank?: RerankConfig
+  /** Spaced resurfacing of captured pages. */
+  revisit?: RevisitConfig
 }
 
 export type ConfigScope = 'local' | 'global'
@@ -95,7 +104,8 @@ function getGlobalConfig(): AxiomConfig | null {
   const obsidianCompat = store.get('obsidianCompat')
   const embeddings = store.get('embeddings')
   const rerank = store.get('rerank')
-  return { provider, apiKey: resolvedApiKey, providerApiKeys, auth, model, wikiDir, rawDir, ollamaBaseUrl, ollamaNumCtx, obsidianCompat, embeddings, rerank }
+  const revisit = store.get('revisit')
+  return { provider, apiKey: resolvedApiKey, providerApiKeys, auth, model, wikiDir, rawDir, ollamaBaseUrl, ollamaNumCtx, obsidianCompat, embeddings, rerank, revisit }
 }
 
 let _cachedLocalConfigPath: string | null | undefined = undefined
@@ -140,13 +150,14 @@ interface LocalConfigFile {
   obsidianCompat?: boolean
   embeddings?: AxiomConfig['embeddings']
   rerank?: AxiomConfig['rerank']
+  revisit?: AxiomConfig['revisit']
 }
 
 function readLocalConfig(configPath: string): AxiomConfig | null {
   try {
     const raw = fs.readFileSync(configPath, 'utf-8')
     const parsed: LocalConfigFile = JSON.parse(raw)
-    const { provider, apiKey, providerApiKeys, auth, model, wikiDir, rawDir, ollamaBaseUrl, ollamaNumCtx, obsidianCompat, embeddings, rerank } = parsed
+    const { provider, apiKey, providerApiKeys, auth, model, wikiDir, rawDir, ollamaBaseUrl, ollamaNumCtx, obsidianCompat, embeddings, rerank, revisit } = parsed
     const resolvedApiKey = resolveProviderCredential(provider, apiKey, providerApiKeys, auth)
 
     if (!provider || !model || !wikiDir || !rawDir) return null
@@ -168,6 +179,7 @@ function readLocalConfig(configPath: string): AxiomConfig | null {
       obsidianCompat,
       embeddings,
       rerank,
+      revisit,
     }
   } catch {
     return null

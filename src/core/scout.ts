@@ -1457,7 +1457,7 @@ export async function drainScout(
         progress(item.id, 'compiling', `Compiling ${clipped.filename}`)
         const result = await ingest(
           config,
-          { file: clipped.filename, ...(context ? { context } : {}) },
+          { file: clipped.filename, autoEnroll: true, ...(context ? { context } : {}) },
           { onStatus: status, signal: options.signal },
         )
         assertIngestSucceeded(result)

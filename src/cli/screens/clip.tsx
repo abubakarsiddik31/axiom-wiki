@@ -11,6 +11,8 @@ import { calcCost, appendUsageLog } from '../../core/usage.js'
 import { loadState, saveState, recordIngest } from '../../core/state.js'
 import { acquireLock, releaseLock } from '../../core/lock.js'
 import { withRetry } from '../../core/retry.js'
+import { autoEnrollSources } from '../../core/revisit.js'
+import { idFromPagePath } from '../../core/page-ops.js'
 
 interface Props {
   url?: string
@@ -124,6 +126,7 @@ export function ClipScreen({ url: initialUrl, lang, onExit }: Props) {
         const state = loadState(config.wikiDir)
         recordIngest(state, clipResult.filename, clipResult.filepath, pagesFound)
         saveState(config.wikiDir, state)
+        autoEnrollSources(config, clipResult.filename, { fallbackIds: pagesFound.map(idFromPagePath) })
 
         const usage = (result as any).usage ?? null
         const inputTokens: number = usage?.inputTokens ?? usage?.promptTokens ?? 0

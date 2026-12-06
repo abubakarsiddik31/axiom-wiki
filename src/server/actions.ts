@@ -405,7 +405,7 @@ export async function handleAction(
       const clipped = await clipUrl(url, config.rawDir, { lang, onStatus: log, restrictNetwork: true })
       log(`${clipped.reused ? 'Already saved' : 'Saved'}: ${clipped.filename}`)
       if (!shouldIngest) return { clip: clipped }
-      const result = await ingest(config, { file: clipped.filename }, { onStatus: log, signal })
+      const result = await ingest(config, { file: clipped.filename, autoEnroll: true }, { onStatus: log, signal })
       return { clip: clipped, ingest: result }
     })
     return { status: 202, body: { job } }

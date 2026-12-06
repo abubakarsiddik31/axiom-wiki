@@ -29,6 +29,8 @@ import { acquireLock, releaseLock, getLockInfo } from './lock.js'
 import { withRetry, classifyError, friendlyErrorMessage } from './retry.js'
 import { getIngestedFromLog } from './sources.js'
 import { getContextWindow } from '../config/models.js'
+import { autoEnrollSources, captureRevisitStates, restoreRevisitStates } from './revisit.js'
+import { idFromPagePath } from './page-ops.js'
 
 export interface IngestFileResult {
   filename: string
@@ -58,6 +60,13 @@ export interface IngestRequest {
   context?: string
   /** Refuse to clip URLs on private/loopback networks (set for network-originated requests). */
   restrictNetwork?: boolean
+  /**
+   * Enroll the source pages this run creates for revisiting (when
+   * `revisit.autoEnroll` is on). Defaults to true when `file` is a URL, so
+   * captured links are enrolled and local files are not; Scout and the web
+   * clip action pass true for the file they just clipped.
+   */
+  autoEnroll?: boolean
 }
 
 export interface IngestHooks {
@@ -236,11 +245,12 @@ export async function ingest(
 
     const agent = createAxiomAgent(config)
     const allPages: string[] = []
+    const autoEnroll = request.autoEnroll ?? Boolean(request.file && isUrl(request.file))
 
     for (const target of targets) {
       abortIfNeeded(signal)
       status(`Ingesting ${target.filename}…`)
-      const result = await ingestOne(config, agent, target, Boolean(request.reingest), request.context, status, signal)
+      const result = await ingestOne(config, agent, target, Boolean(request.reingest), request.context, status, signal, autoEnroll)
       abortIfNeeded(signal)
       files.push(result)
       allPages.push(...result.pages)
@@ -265,9 +275,12 @@ async function ingestOne(
   userContext: string | undefined,
   status: (line: string) => void,
   signal?: AbortSignal,
+  autoEnroll = false,
 ): Promise<IngestFileResult> {
   const { filepath, filename } = target
   const before = snapshotWiki(config.wikiDir)
+  // A model that rewrites a source page may drop frontmatter it was not told about.
+  const revisitBefore = captureRevisitStates(config.wikiDir)
   const reingest = forceReingest || getIngestedFromLog(path.join(config.wikiDir, 'wiki/log.md')).has(filename)
 
   try {
@@ -307,6 +320,13 @@ async function ingestOne(
 
     abortIfNeeded(signal)
     const pages = extractPages(result.text ?? '')
+
+    // Frontmatter-only edits: no index or MOC refresh is needed for either.
+    restoreRevisitStates(config.wikiDir, revisitBefore)
+    if (autoEnroll) {
+      const enrolled = autoEnrollSources(config, filename, { fallbackIds: pages.map(idFromPagePath) })
+      if (enrolled.length > 0) status(`Scheduled for revisit: ${enrolled.join(', ')}`)
+    }
 
     status('Updating index and map of content…')
     await updateIndex(config.wikiDir)

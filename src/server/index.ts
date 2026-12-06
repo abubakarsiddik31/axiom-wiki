@@ -28,6 +28,7 @@ import { ScoutRunner } from '../core/scout-runner.js'
 import { isLoopbackHostHeader } from '../core/host-header.js'
 
 export { parseFrontmatter } from './api.js'
+export { buildServeOptions, type ServeFlags } from './serve-options.js'
 
 export interface ServeOptions {
   config: AxiomConfig
@@ -54,7 +55,17 @@ export interface ServeOptions {
   scoutPort?: number
   /** Persist settings changes (tests can inject a no-op/spy). */
   saveConfig?: (cfg: Partial<AxiomConfig>) => void
+  /**
+   * Reports the Scout listener's life cycle to an embedder (the desktop shell's
+   * tray). Called with `starting`, then `listening` or `unavailable`.
+   */
+  onScoutState?: (state: ScoutListenerState) => void
 }
+
+export type ScoutListenerState =
+  | { state: 'starting' }
+  | { state: 'listening'; url: string; token: string }
+  | { state: 'unavailable'; error: string }
 
 function sendHtml(res: http.ServerResponse, status: number, html: string): void {
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
@@ -218,6 +229,23 @@ export function createHandler(
   }
 }
 
+const teardowns = new WeakMap<http.Server, Promise<unknown>>()
+
+/**
+ * Stops a server from `startServer` and everything it started (Scout listener,
+ * `wiki/` watcher, maintenance timer). Open connections, including SSE streams,
+ * are dropped so the close cannot hang on an idle browser tab.
+ */
+export async function closeServer(server: http.Server): Promise<void> {
+  if (server.listening) {
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve())
+      server.closeAllConnections()
+    })
+  }
+  await teardowns.get(server)
+}
+
 export function startServer(options: ServeOptions): Promise<http.Server> {
   const { config, port = 1717, host = '127.0.0.1', open = false, quiet = false, allowWrite = false } = options
 
@@ -240,7 +268,8 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
   const jobManager = new JobManager()
   const watch = new WatchController(config, jobManager)
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    let listening = false
     const handler = createHandler(config, webDir, cache, {
       allowWrite,
       jobs: jobManager,
@@ -291,12 +320,18 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
       maintainTimer.unref?.()
     }
 
-    server.on('close', () => {
+    const teardown = (): Promise<unknown> => {
       stopped = true
       if (maintainTimer) clearTimeout(maintainTimer)
-      if (scout) void scout.stop()
-      void watch.stop()
-      void cache.close()
+      return Promise.allSettled([
+        scout ? scout.stop() : Promise.resolve(),
+        watch.stop(),
+        cache.close(),
+      ])
+    }
+
+    server.on('close', () => {
+      teardowns.set(server, teardown())
     })
 
     let scout: ScoutRunner | null = null
@@ -306,19 +341,22 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
         host: '127.0.0.1',
         onStatus: quiet ? undefined : (line) => console.log(`[scout] ${line}`),
       })
+      options.onScoutState?.({ state: 'starting' })
       void scout
         .start()
         .then((info) => {
           if (!quiet) console.log(`[scout] share endpoint ${info.url}/share`)
+          options.onScoutState?.({ state: 'listening', url: info.url, token: info.token })
         })
         .catch((err: unknown) => {
+          const message = err instanceof Error ? err.message : String(err)
           if (!quiet) {
             console.error(
-              `[scout] listener unavailable (${err instanceof Error ? err.message : String(err)}); ` +
-                'the queue and web UI still work.',
+              `[scout] listener unavailable (${message}); the queue and web UI still work.`,
             )
           }
           scout = null
+          options.onScoutState?.({ state: 'unavailable', error: message })
         })
     }
 
@@ -332,12 +370,20 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
         console.log(`Axiom Wiki ${mode} at ${url}${write}  (Ctrl+C to stop)`)
       }
       if (open) openUrlInBrowser(url)
+      listening = true
       resolve(server)
     })
 
+    // Before the socket is bound a failure rejects, so the caller decides what
+    // to do (the CLI prints it and exits; an embedder shows it). The server
+    // must never end the host process. Later errors are not fatal.
     server.on('error', (err) => {
-      console.error(`Failed to start server: ${err instanceof Error ? err.message : err}`)
-      process.exit(1)
+      if (listening) return
+      const message = err instanceof Error ? err.message : String(err)
+      // `close` is not emitted for a server that never listened, so tear down
+      // the watchers and the Scout listener started above by hand.
+      void teardown()
+      reject(new Error(`Failed to start server: ${message}`))
     })
   })
 }

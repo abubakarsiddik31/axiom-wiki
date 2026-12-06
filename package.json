@@ -7,6 +7,30 @@
     "axiom-wiki": "dist/bin/axiom-wiki.js",
     "axwiki": "dist/bin/axiom-wiki.js"
   },
+  "exports": {
+    "./server": {
+      "types": "./dist/src/server/index.d.ts",
+      "default": "./dist/src/server/index.js"
+    },
+    "./scout": {
+      "types": "./dist/src/core/scout.d.ts",
+      "default": "./dist/src/core/scout.js"
+    },
+    "./scout-runner": {
+      "types": "./dist/src/core/scout-runner.d.ts",
+      "default": "./dist/src/core/scout-runner.js"
+    },
+    "./config": {
+      "types": "./dist/src/config/index.d.ts",
+      "default": "./dist/src/config/index.js"
+    },
+    "./lock": {
+      "types": "./dist/src/core/lock.d.ts",
+      "default": "./dist/src/core/lock.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist"
   ],

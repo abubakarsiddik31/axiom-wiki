@@ -24,6 +24,16 @@ export interface PageHistory {
   commits: PageCommit[]
 }
 
+/**
+ * `--follow` also looks for a copy source among every file in the parent
+ * commit. Wiki pages share the same frontmatter shape, so at git's default 50%
+ * similarity a brand-new stub "follows" an unrelated page and inherits its
+ * history, and restoring it would write that other page's content. A real
+ * rename keeps the file almost byte-for-byte, so a high threshold keeps those
+ * and drops the false matches.
+ */
+const FOLLOW_ARGS = ['--follow', '--find-renames=90%']
+
 const REV_RE = /^[0-9a-f]{7,40}$/i
 const FIELD_SEP = '\u001f'
 const RECORD_SEP = '\u001e'
@@ -55,7 +65,7 @@ function pagePathAtRevision(wikiDir: string, pageId: string, rev: string): strin
   try {
     const out = run(wikiDir, [
       'log',
-      '--follow',
+      ...FOLLOW_ARGS,
       '--name-only',
       '--format=\u001e%H',
       '--',
@@ -83,7 +93,7 @@ export function getPageHistory(wikiDir: string, pageId: string, limit = 40): Pag
   try {
     const out = run(wikiDir, [
       'log',
-      '--follow',
+      ...FOLLOW_ARGS,
       `--max-count=${String(limit)}`,
       `--format=%H${FIELD_SEP}%aI${FIELD_SEP}%an${FIELD_SEP}%s${RECORD_SEP}`,
       '--',

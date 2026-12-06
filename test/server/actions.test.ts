@@ -101,6 +101,18 @@ describe('action API', () => {
     expect(body.rawFiles).toContain('paper.pdf')
   })
 
+  it('does not count dotfiles in raw/ as sources', async () => {
+    fs.writeFileSync(path.join(wikiDir, 'raw', '.axiomignore'), '*.tmp\n')
+    try {
+      const sources = await (await fetch(`${base}/api/v1/sources`)).json()
+      expect(sources.rawFiles).toEqual(['paper.pdf'])
+      const overview = await (await fetch(`${base}/api/v1/overview`)).json()
+      expect(overview.status.rawSourceCount).toBe(1)
+    } finally {
+      fs.rmSync(path.join(wikiDir, 'raw', '.axiomignore'), { force: true })
+    }
+  })
+
   it('reports integrity without heredoc escaping issues', async () => {
     const res = await fetch(`${base}/api/v1/integrity`)
     expect(res.status).toBe(200)
@@ -521,6 +533,40 @@ describe('page curation actions', () => {
     const res = await post('page/delete', { id: 'concepts/disposable' })
     expect(res.status).toBe(200)
     expect(fs.existsSync(path.join(wikiDir, 'wiki/pages/concepts/disposable.md'))).toBe(false)
+  })
+
+  it('keeps the history of a deleted page reachable so it can be restored', async () => {
+    await post('page/save', { category: 'concepts', title: 'Recoverable', body: 'keep me' })
+    await post('page/delete', { id: 'concepts/recoverable' })
+    expect(fs.existsSync(path.join(wikiDir, 'wiki/pages/concepts/recoverable.md'))).toBe(false)
+
+    const res = await fetch(`${base}/api/v1/pages/concepts/recoverable/history`)
+    expect(res.status).toBe(200)
+    const history = await res.json()
+    expect(history.commits.map((c: { subject: string }) => c.subject)).toEqual([
+      'Delete concepts/recoverable',
+      'Create concepts/recoverable',
+    ])
+
+    const created = history.commits[history.commits.length - 1].hash
+    const diff = await fetch(
+      `${base}/api/v1/pages/concepts/recoverable/diff?rev=${encodeURIComponent(created)}`,
+    )
+    expect(diff.status).toBe(200)
+
+    const restored = await post('page/restore', { id: 'concepts/recoverable', rev: created })
+    expect(restored.status).toBe(200)
+    expect(fs.readFileSync(path.join(wikiDir, 'wiki/pages/concepts/recoverable.md'), 'utf-8')).toContain(
+      'keep me',
+    )
+
+    // A page that never existed still reports 404 rather than an empty history.
+    const unknown = await fetch(`${base}/api/v1/pages/concepts/never-existed/history`)
+    expect(unknown.status).toBe(404)
+    // The links view needs the file itself.
+    await post('page/delete', { id: 'concepts/recoverable' })
+    const links = await fetch(`${base}/api/v1/pages/concepts/recoverable/links`)
+    expect(links.status).toBe(404)
   })
 
   it('captures a note and surfaces it in the overview count', async () => {

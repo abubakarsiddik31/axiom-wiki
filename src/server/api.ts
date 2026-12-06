@@ -432,7 +432,9 @@ export async function handleApi(
       const records = await listSources(config.wikiDir)
       const state = loadState(config.wikiDir)
       const rawFiles = fs.existsSync(config.rawDir)
-        ? fs.readdirSync(config.rawDir).filter((name) => fs.statSync(path.join(config.rawDir, name)).isFile())
+        ? fs
+            .readdirSync(config.rawDir)
+            .filter((name) => !name.startsWith('.') && fs.statSync(path.join(config.rawDir, name)).isFile())
         : []
       sendJson(
         res,
@@ -700,9 +702,15 @@ export async function handleApi(
       const view = pageSubroute[2]
       const abs = path.join(config.wikiDir, 'wiki', 'pages', `${id}.md`)
 
+      // A deleted page has no file but still has history, and that history is
+      // the only way to restore it. Only the file-backed views need it on disk.
       if (!fs.existsSync(abs)) {
-        fail(res, 404, `No wiki page at “${id}”.`, headOnly)
-        return true
+        const hasHistory =
+          view !== 'links' && getPageHistory(config.wikiDir, id, 1).commits.length > 0
+        if (!hasHistory) {
+          fail(res, 404, `No wiki page at “${id}”.`, headOnly)
+          return true
+        }
       }
 
       if (view === 'links') {

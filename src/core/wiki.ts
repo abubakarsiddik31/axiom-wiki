@@ -360,6 +360,8 @@ export async function getStatus(
 
   const rawFiles = fs.existsSync(rawDir)
     ? fs.readdirSync(rawDir).filter((f: string) => {
+        // Dotfiles such as .axiomignore are configuration, not sources.
+        if (f.startsWith('.')) return false
         const full = path.join(rawDir, f)
         return fs.statSync(full).isFile()
       })

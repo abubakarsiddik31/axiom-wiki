@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import { useAsync, useTitle } from '../hooks'
 import { Markdown } from '../components/Markdown'
 import { Badge, EmptyState, ErrorPanel, LoadingPage, SectionLabel } from '../components/ui'
@@ -22,18 +22,24 @@ function isValidId(id: string): boolean {
   return segments.length >= 2 && segments.every((s) => SEGMENT_RE.test(s) && !s.includes('..'))
 }
 
-function MissingPage({ id }: { id: string }) {
+function MissingPage({ id, valid }: { id: string; valid: boolean }) {
+  const linkClass =
+    'inline-flex items-center gap-1.5 border border-line bg-surface px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ghost hover:border-cyan hover:text-cyan'
   return (
     <div className="fade-up">
       <EmptyState
         title="Page not found"
         action={
-          <Link
-            to="/pages"
-            className="inline-flex items-center gap-1.5 border border-line bg-surface px-2.5 py-1 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-ghost hover:border-cyan hover:text-cyan"
-          >
-            Browse pages <ArrowRightIcon size={12} />
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/pages" className={linkClass}>
+              Browse pages <ArrowRightIcon size={12} />
+            </Link>
+            {valid ? (
+              <Link to={`/history/${id}`} className={linkClass}>
+                <HistoryIcon size={12} /> Look in page history
+              </Link>
+            ) : null}
+          </div>
         }
       >
         <span className="font-mono text-[0.72rem] text-graphite">{id || 'unknown page'}</span> does not
@@ -59,7 +65,13 @@ export function PageView() {
 
   const { data, error, loading, reload } = useAsync(
     (signal) =>
-      valid ? api.page(id, signal) : Promise.reject(new Error('Unknown page address.')),
+      valid
+        ? api.page(id, signal).catch((err: unknown) => {
+            // A missing page is a normal state (renamed, deleted), not a failure.
+            if (err instanceof ApiError && err.status === 404) return null
+            throw err
+          })
+        : Promise.reject(new Error('Unknown page address.')),
     [id, valid],
   )
   const links = useAsync(
@@ -85,10 +97,10 @@ export function PageView() {
     }
   }, [data, anchor])
 
-  if (!valid) return <MissingPage id={id} />
+  if (!valid) return <MissingPage id={id} valid={false} />
   if (loading) return <LoadingPage rows={7} />
   if (error) return <ErrorPanel message={error} onRetry={reload} />
-  if (!data) return null
+  if (!data) return <MissingPage id={id} valid />
 
   const { frontmatter, html, backlinks } = data
   const category = frontmatter.category || id.split('/')[0] || 'uncategorised'

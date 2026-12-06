@@ -26,5 +26,10 @@ jobs:
       - name: Type check and build
         run: pnpm build:all
 
+      # Types only: the Electron binary is not downloaded at install time and
+      # is not needed here.
+      - name: Type check desktop
+        run: pnpm typecheck:desktop
+
       - name: Test
         run: pnpm test

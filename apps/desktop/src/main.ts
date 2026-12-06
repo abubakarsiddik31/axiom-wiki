@@ -54,7 +54,6 @@ let lastTrayLabel = ''
 let quitting = false
 let shutdownDone = false
 let smokeDir: string | null = null
-let smokeProfileDir: string | null = null
 
 function log(message: string): void {
   console.log(`[axiom-desktop] ${message}`)
@@ -330,9 +329,10 @@ async function finishSmoke(error: unknown): Promise<never> {
   if (failed) console.error(`[axiom-desktop] smoke FAILED: ${error instanceof Error ? error.message : String(error)}`)
   else log('smoke ok')
   await shutdown()
-  for (const dir of [smokeDir, smokeProfileDir]) {
-    if (dir) fs.rmSync(dir, { recursive: true, force: true })
-  }
+  // Only the throwaway wiki is removed here. The browser profile is reset at
+  // the start of the next smoke run, because deleting it while Chromium is
+  // still flushing makes it log cache errors.
+  if (smokeDir) fs.rmSync(smokeDir, { recursive: true, force: true })
   app.exit(failed ? 1 : 0)
   // app.exit does not return.
   return undefined as never
@@ -393,8 +393,12 @@ async function main(): Promise<void> {
   if (args.smoke) {
     // An isolated profile, and no single-instance lock, so a smoke run works
     // while the real app is open.
-    smokeProfileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'axiom-desktop-profile-'))
-    app.setPath('userData', smokeProfileDir)
+    const profileDir = path.join(os.tmpdir(), `axiom-desktop-smoke-profile-${process.getuid?.() ?? 0}`)
+    fs.rmSync(profileDir, { recursive: true, force: true })
+    fs.mkdirSync(profileDir, { recursive: true })
+    app.setPath('userData', profileDir)
+    // No disk cache: aborted requests at shutdown would otherwise log errors.
+    app.commandLine.appendSwitch('disable-http-cache')
   } else if (!app.requestSingleInstanceLock()) {
     app.quit()
     return

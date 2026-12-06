@@ -76,6 +76,28 @@ pnpm test            # Vitest
 pnpm typecheck:web   # frontend-only type check
 ```
 
+### End-to-end tests (web UI)
+
+The web UI has a browser suite driven by [Portolan](https://github.com/abubakarsiddik31/portolan) (`npm i -g @abubakarsiddiik/portolan`, Node ≥ 22.12, Chrome or Chromium; set `CHROME_PATH` if it is not found). It needs no LLM and no API key.
+
+```bash
+pnpm e2e                          # rebuilds dist/ if stale, seeds, serves, runs every case
+pnpm e2e --suite read             # one suite (read | write)
+pnpm e2e --case read/overview     # one case
+pnpm e2e --serve                  # seed and serve only, for writing a case by hand
+pnpm e2e --keep                   # keep the temp directory for inspection
+```
+
+`scripts/e2e/seed.ts` builds a throwaway project (122 pages, two inbox notes, three files in `raw/`, one dead link, one orphan, a git repo for history) in a temp directory. `scripts/e2e/run.ts` serves it from `dist/` with `serve --allow-write` on `127.0.0.1:17170` under an isolated `HOME`, so your real Axiom config and wiki are never touched (the runner hashes the real global config before and after and fails if it changed).
+
+Cases are JSON files in `.portolan/qa/cases/<suite>/`. The `read` suite runs first and may assert exact counts from the seed; the `write` suite runs last and mutates the temp wiki, so keep write cases independent and do not assert absolute totals in them. To add one:
+
+1. Run `pnpm e2e --serve`, then write `.portolan/qa/cases/read/<name>.json` (steps, then `expect` checks). Target elements by role and accessible name, never CSS. Page text is read as rendered, so text that the UI upper-cases (section labels, buttons) must be matched upper-cased, and a phrase that spans two elements will not match.
+2. `portolan qa run --case read/<name> --allow-unverified` against the served wiki. Failure evidence (`view.txt`, `text.txt`, `result.json`) lands in `.portolan/state/qa/runs/`.
+3. If the seed changes a number a case asserts, update `FIXTURE` and the case together; `seedProject` fails loudly when the fixture drifts.
+
+`.portolan/config.json`, the policy, maps and `qa/` specs are committed. `.portolan/state/` (database, traces, evidence) is ignored. Cases are drafts in a fresh clone, so the runner uses `--allow-unverified`. The CI job is `.github/workflows/e2e.yml` and runs on manual dispatch.
+
 ---
 
 ## Project Structure

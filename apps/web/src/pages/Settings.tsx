@@ -258,8 +258,9 @@ export function Settings() {
 
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           <div className="space-y-3">
-            <Field label="Provider">
+            <Field label="Provider" htmlFor="rerank-provider">
               <select
+                id="rerank-provider"
                 value={provider}
                 onChange={(event) => {
                   const next = event.target.value as typeof provider
@@ -287,8 +288,9 @@ export function Settings() {
             </Field>
 
             {provider === 'local' ? (
-              <Field label="Local model">
+              <Field label="Local model" htmlFor="rerank-local-model">
                 <select
+                  id="rerank-local-model"
                   value={preset?.id ?? '__custom'}
                   onChange={(event) => {
                     if (event.target.value === '__custom') setModel('')
@@ -330,16 +332,18 @@ export function Settings() {
 
             {provider === 'cohere' ? (
               <>
-                <Field label="Cohere model">
+                <Field label="Cohere model" htmlFor="rerank-cohere-model">
                   <input
+                    id="rerank-cohere-model"
                     value={model}
                     onChange={(event) => setModel(event.target.value)}
                     placeholder="rerank-v3.5"
                     className="field w-full font-mono text-[0.72rem]"
                   />
                 </Field>
-                <Field label="Cohere API key">
+                <Field label="Cohere API key" htmlFor="rerank-cohere-key">
                   <input
+                    id="rerank-cohere-key"
                     type="password"
                     value={apiKey}
                     onChange={(event) => setApiKey(event.target.value)}
@@ -367,8 +371,9 @@ export function Settings() {
 
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Keep (top N)">
+              <Field label="Keep (top N)" htmlFor="rerank-top-n">
                 <input
+                  id="rerank-top-n"
                   type="number"
                   min={1}
                   max={20}
@@ -377,8 +382,9 @@ export function Settings() {
                   className="field w-full font-mono text-[0.72rem]"
                 />
               </Field>
-              <Field label="Candidates">
+              <Field label="Candidates" htmlFor="rerank-candidates">
                 <input
+                  id="rerank-candidates"
                   type="number"
                   min={1}
                   max={100}
@@ -411,8 +417,9 @@ export function Settings() {
                 {testing ? 'Testing…' : 'Test reranker'}
               </button>
             </div>
-            <Field label="Test query">
+            <Field label="Test query" htmlFor="rerank-test-query">
               <input
+                id="rerank-test-query"
                 value={testQuery}
                 onChange={(event) => setTestQuery(event.target.value)}
                 className="field w-full font-mono text-[0.72rem]"
@@ -490,8 +497,9 @@ export function Settings() {
             />
             <span>Schedule captured links automatically</span>
           </label>
-          <Field label="Cards per day">
+          <Field label="Cards per day" htmlFor="revisit-daily-limit">
             <input
+              id="revisit-daily-limit"
               type="number"
               min={1}
               max={100}
@@ -537,10 +545,14 @@ export function Settings() {
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+/** `htmlFor` names the control's `id`, so the label is its accessible name. */
+function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
   return (
     <div>
-      <label className="mb-1 block font-mono text-[0.6rem] uppercase tracking-[0.12em] text-graphite">
+      <label
+        htmlFor={htmlFor}
+        className="mb-1 block font-mono text-[0.6rem] uppercase tracking-[0.12em] text-graphite"
+      >
         {label}
       </label>
       {children}

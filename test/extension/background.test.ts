@@ -68,4 +68,19 @@ describe('service worker', () => {
     // Scripts injected into web pages (the article reader) are content scripts; by default they can read chrome.storage.local.
     expect(calls.setAccessLevel).toEqual([{ accessLevel: 'TRUSTED_CONTEXTS' }])
   })
+
+  it('tells the person a browser page cannot be saved when Chrome hides its address', async () => {
+    tab = { id: 7, title: 'Version' } // what chrome://version looks like without site access: no url
+    const reply = await ask({ type: 'getContext', tabId: 7 })
+    expect(reply.ok).toBe(true)
+    expect(reply.data.kind).toBe('unsupported')
+    expect(reply.data.unsupportedReason).toBe('This page cannot be saved. Only web pages (http and https) can be.')
+  })
+
+  it('refuses to save a tab whose address is hidden, with the same words', async () => {
+    store['settings'] = { token: 'abcdefgh12345678', scoutPort: 1719, serverPort: 1717 }
+    tab = { id: 7 }
+    const reply = await ask({ type: 'save', tabId: 7, note: '', tags: '', anchorSeconds: null })
+    expect(reply).toEqual({ ok: false, error: 'This page cannot be saved. Only web pages (http and https) can be.' })
+  })
 })

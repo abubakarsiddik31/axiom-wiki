@@ -133,6 +133,13 @@ function withTimeout<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([work, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 }
 
+/**
+ * Chrome leaves the address out of a tab the extension has no access to. With the toolbar button
+ * that is only ever a browser page (chrome://, the Web Store, a PDF viewer), not a page the
+ * person could have saved, so say that instead of asking them to try again.
+ */
+const UNREADABLE_TAB = 'This page cannot be saved. Only web pages (http and https) can be.'
+
 function describePage(tab: chrome.tabs.Tab): { url: string; title: string } | null {
   return typeof tab.url === 'string' && tab.url ? { url: tab.url, title: tab.title ?? '' } : null
 }
@@ -145,7 +152,7 @@ async function pageContext(tabId: number, settings: Settings): Promise<PageConte
       url: '',
       title: '',
       kind: 'unsupported',
-      unsupportedReason: 'Open the extension from the page you want to save.',
+      unsupportedReason: UNREADABLE_TAB,
       privateHost: false,
       willSend: 'link',
     }
@@ -187,7 +194,7 @@ async function save(request: SaveRequest): Promise<SaveOutcome> {
 
   const page = describePage(request.tab)
   const tabId = request.tab.id
-  if (!page || tabId === undefined) throw new Error('Open the extension from the page you want to save.')
+  if (!page || tabId === undefined) throw new Error(UNREADABLE_TAB)
   const klass = classifyUrl(page.url)
   if (klass.kind === 'unsupported') throw new Error(klass.reason)
 

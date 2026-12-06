@@ -81,6 +81,11 @@ export default defineConfig({
             { label: '.axiomignore', slug: 'reference/axiomignore' },
           ],
         },
+        {
+          label: 'Release notes',
+          collapsed: true,
+          autogenerate: { directory: 'release-notes' },
+        },
       ],
     }),
   ],

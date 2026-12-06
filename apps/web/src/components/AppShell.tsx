@@ -14,6 +14,7 @@ import {
   MenuIcon,
   OverviewIcon,
   PagesIcon,
+  RevisitIcon,
   SearchIcon,
   ScoutIcon,
   ShieldIcon,
@@ -27,6 +28,7 @@ const NAV = [
   { to: '/pages', label: 'Pages', icon: PagesIcon, end: false },
   { to: '/inbox', label: 'Inbox', icon: InboxIcon, end: false },
   { to: '/scout', label: 'Scout', icon: ScoutIcon, end: false },
+  { to: '/revisit', label: 'Revisit', icon: RevisitIcon, end: false },
   { to: '/ask', label: 'Ask', icon: AskIcon, end: false },
   { to: '/sources', label: 'Sources', icon: DatabaseIcon, end: false },
   { to: '/import', label: 'Import', icon: UploadIcon, end: false },
@@ -168,6 +170,7 @@ export function AppShell() {
   const status = data?.status
   const inboxCount = data?.inboxCount ?? 0
   const scoutPending = data?.scoutPending ?? 0
+  const revisitDue = data?.revisitDue ?? 0
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
@@ -188,6 +191,14 @@ export function AppShell() {
               {to === '/scout' && scoutPending > 0 ? (
                 <span className="ml-auto border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 font-mono text-[0.56rem] text-cyan">
                   {scoutPending}
+                </span>
+              ) : null}
+              {to === '/revisit' && revisitDue > 0 ? (
+                <span
+                  className="ml-auto border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 font-mono text-[0.56rem] text-cyan"
+                  title={`${revisitDue} due for revisit`}
+                >
+                  {revisitDue}
                 </span>
               ) : null}
             </NavLink>
@@ -250,6 +261,14 @@ export function AppShell() {
                   {to === '/scout' && scoutPending > 0 ? (
                     <span className="ml-auto border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 font-mono text-[0.56rem] text-cyan">
                       {scoutPending}
+                    </span>
+                  ) : null}
+                  {to === '/revisit' && revisitDue > 0 ? (
+                    <span
+                      className="ml-auto border border-cyan/40 bg-cyan/10 px-1.5 py-0.5 font-mono text-[0.56rem] text-cyan"
+                      title={`${revisitDue} due for revisit`}
+                    >
+                      {revisitDue}
                     </span>
                   ) : null}
                 </NavLink>

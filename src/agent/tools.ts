@@ -16,6 +16,13 @@ import { applyTier2Updates } from '../core/incremental-sync.js'
 import { indexWikiPage, persistOrama } from '../core/indexing.js'
 import { acquireLock, releaseLock } from '../core/lock.js'
 import {
+  localDate,
+  planRevisit,
+  renderRevisitDigest,
+  resolveRevisitConfig,
+  runRevisit,
+} from '../core/revisit.js'
+import {
   loadScoutItems,
   publicScoutItem,
   queueShare,
@@ -549,6 +556,23 @@ _Append-only record of key decisions made during development._
     }),
   })
 
+  const get_revisit_queue = createTool({
+    id: 'get_revisit_queue',
+    description:
+      'List the wiki pages that are due for another look today (spaced revisiting of captured videos and articles), most overdue first, with the reader\'s own notes and the link to the original. Use when the user asks what to revisit, review, or re-read today. Read-only.',
+    inputSchema: z.object({
+      limit: z.number().int().min(1).max(50).optional().describe('Most pages to return. Defaults to the configured daily limit.'),
+    }),
+    execute: async (input) => {
+      const limit = input.limit ?? resolveRevisitConfig(config).dailyLimit
+      const plan = planRevisit(wikiDir, localDate(), { limit, rawDir })
+      return {
+        ...JSON.parse(renderRevisitDigest(plan, { format: 'json', maxItems: limit, maxChars: 12_000 })),
+        upcoming: plan.upcoming.slice(0, 5).map((item) => ({ id: item.id, title: item.title, next: item.next })),
+      }
+    },
+  })
+
   return {
     read_page,
     write_page,
@@ -573,7 +597,37 @@ _Append-only record of key decisions made during development._
     log_decision,
     scout_share,
     scout_queue,
+    get_revisit_queue,
   }
+}
+
+/**
+ * Tools that change a schedule. They are offered over MCP only, never to the
+ * ingest or query agent, which has no reason to rate what the reader has read.
+ */
+export function createRevisitWriteTools(config: AxiomConfig) {
+  const rate_revisit = createTool({
+    id: 'rate_revisit',
+    description:
+      'Record that the user revisited a page and schedule the next look. again = forgot it, back tomorrow; good = remembered, next interval; easy = skip an interval. Only call this when the user says they reviewed the page.',
+    inputSchema: z.object({
+      id: z.string().describe('Page id such as "sources/my-video"'),
+      rating: z.enum(['again', 'good', 'easy']),
+    }),
+    execute: async (input) => {
+      const result = await runRevisit(config, {
+        type: 'rate',
+        id: normalizePageId(input.id),
+        rating: input.rating,
+      })
+      if (result.status === 'busy') {
+        return { error: 'Wiki is locked by another operation. Try again later.' }
+      }
+      return { id: result.id, next: result.state?.next ?? null, interval: result.state?.interval ?? null, reviews: result.state?.count ?? 0 }
+    },
+  })
+
+  return { rate_revisit }
 }
 
 

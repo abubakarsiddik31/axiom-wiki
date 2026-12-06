@@ -89,7 +89,7 @@ axiom-wiki autowiki                                   # map a whole codebase int
 | Task | Commands |
 |---|---|
 | Build the wiki | `init`, `ingest`, `import`, `clip`, `watch`, `scout`, `autowiki` (alias `map`), `sync` |
-| Ask and explore | `query`, `threads`, `serve`, `graph`, `sources`, `export` |
+| Ask and explore | `query`, `threads`, `serve`, `graph`, `sources`, `export`, `revisit` |
 | Keep it healthy | `lint`, `review`, `maintain`, `status` |
 | Models and agents | `model`, `auth`, `embed`, `rerank`, `mcp`, `setup-agent` |
 

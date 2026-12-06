@@ -56,6 +56,8 @@ export interface PagePayload {
   body: string
   html: string
   backlinks: Backlink[]
+  /** The page's revisit schedule, or null when it is not scheduled. */
+  revisit?: PageRevisit | null
 }
 
 export type RelatedReason = 'tag' | 'link' | 'co-citation' | 'mention'
@@ -331,6 +333,8 @@ export interface OverviewPayload {
   inboxCount: number
   /** Shares waiting for Scout. */
   scoutPending?: number
+  /** Pages due for another look today. */
+  revisitDue?: number
 }
 
 export interface CaptureResult {
@@ -518,6 +522,7 @@ export interface ConfigPayload {
     consistency: { consistent: boolean; reason?: string; message?: string }
   }
   rerank: RerankSettings
+  revisit?: { autoEnroll: boolean; dailyLimit: number }
 }
 
 export interface CitationAuditReport {
@@ -585,6 +590,77 @@ export interface ImportRequest {
   includeMedia?: boolean
   urlLimit?: number
   fileLimit?: number
+}
+
+export type RevisitStatus = 'overdue' | 'today' | 'upcoming' | 'paused'
+
+export type RevisitRating = 'again' | 'good' | 'easy'
+
+export interface RevisitState {
+  next: string
+  interval: number
+  count: number
+  last?: string
+  paused?: boolean
+}
+
+/** A page's schedule as the page view receives it. Whether it is due is the client's call. */
+export type PageRevisit = RevisitState
+
+export interface RevisitSource {
+  url: string
+  kind: 'youtube' | 'web'
+  jumpUrl?: string
+  jumpLabel?: string
+}
+
+export interface RevisitItem {
+  id: string
+  title: string
+  summary: string
+  category: string
+  tags: string[]
+  status: RevisitStatus
+  next: string
+  interval: number
+  count: number
+  last?: string
+  paused: boolean
+  daysOverdue: number
+  daysUntil: number
+  /** Only on queue items. */
+  sources?: string[]
+  notes?: string
+  /** Server-sanitised HTML for `notes`. */
+  notesHtml?: string
+  source?: RevisitSource
+  /** Days until the next look for each rating. Only on queue items. */
+  intervals?: Record<RevisitRating, number>
+}
+
+export interface RevisitPayload {
+  today: string
+  scheduled: number
+  dueCount: number
+  overdueCount: number
+  dueTodayCount: number
+  upcomingCount: number
+  pausedCount: number
+  dailyLimit: number
+  hidden: number
+  autoEnroll: boolean
+  due: RevisitItem[]
+  upcoming: RevisitItem[]
+  paused: RevisitItem[]
+}
+
+export interface RevisitChange {
+  status: 'ok'
+  id: string
+  state: RevisitState | null
+  changed: boolean
+  committed: boolean
+  summary: string
 }
 
 export interface ImportedSource {

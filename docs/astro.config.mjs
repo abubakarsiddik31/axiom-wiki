@@ -32,6 +32,7 @@ export default defineConfig({
             { label: 'Interactive Ingest', slug: 'guides/interactive-ingest' },
             { label: 'Ollama (Offline)', slug: 'guides/ollama' },
             { label: 'MCP Integration', slug: 'guides/mcp' },
+            { label: 'Revisit', slug: 'guides/revisit' },
             { label: 'Obsidian', slug: 'guides/obsidian' },
             { label: 'Desktop app (experimental)', slug: 'guides/desktop' },
             {
@@ -62,6 +63,7 @@ export default defineConfig({
             { label: 'serve', slug: 'commands/serve' },
             { label: 'export', slug: 'commands/export' },
             { label: 'maintain', slug: 'commands/maintain' },
+            { label: 'revisit', slug: 'commands/revisit' },
             { label: 'rerank', slug: 'commands/rerank' },
             { label: 'model', slug: 'commands/model' },
             { label: 'status', slug: 'commands/status' },

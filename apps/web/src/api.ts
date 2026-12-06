@@ -18,6 +18,9 @@ import type {
   PagesPayload,
   RerankSettings,
   RerankTestResult,
+  RevisitChange,
+  RevisitPayload,
+  RevisitRating,
   SavePageResult,
   ScoutItem,
   ScoutPayload,
@@ -272,6 +275,26 @@ export const api = {
     apiKey?: string
     clearApiKey?: boolean
   }) => runAction<{ rerank: RerankSettings }>('settings/save', { rerank }),
+
+  revisit: (signal?: AbortSignal) => request<RevisitPayload>('/api/v1/revisit', signal),
+
+  revisitRate: (id: string, rating: RevisitRating) =>
+    runAction<RevisitChange>('revisit/rate', { id, rating }),
+
+  revisitSnooze: (id: string, days: number) =>
+    runAction<RevisitChange>('revisit/snooze', { id, days }),
+
+  revisitPause: (id: string) => runAction<RevisitChange>('revisit/pause', { id }),
+
+  revisitResume: (id: string) => runAction<RevisitChange>('revisit/resume', { id }),
+
+  revisitEnroll: (id: string, days?: number) =>
+    runAction<RevisitChange>('revisit/enroll', days ? { id, days } : { id }),
+
+  revisitUnenroll: (id: string) => runAction<RevisitChange>('revisit/unenroll', { id }),
+
+  saveRevisitSettings: (revisit: { autoEnroll?: boolean; dailyLimit?: number }) =>
+    runAction<{ revisit: { autoEnroll: boolean; dailyLimit: number } }>('settings/save', { revisit }),
 
   setupReranker: (model?: string) =>
     runAction<JobPayload>('rerank/setup', model ? { model } : {}),

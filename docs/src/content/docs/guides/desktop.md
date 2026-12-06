@@ -84,7 +84,7 @@ The shell imports the server through the package's `exports` map (`axiom-wiki/se
 
 - A guided first-run flow (pick or create a wiki, choose a provider and model) instead of the "run `axiom-wiki init`" page.
 - Packaged, signed builds (see below).
-- Start at login, a global capture shortcut and notifications when Scout finishes an item.
+- Start at login, a global capture shortcut and notifications when Scout finishes an item or when pages are due for [revisit](/guides/revisit) (the server already reports `dueCount` for this).
 - Tray icons for Windows and Linux (the current icon is a macOS template image).
 
 ## Packaging notes

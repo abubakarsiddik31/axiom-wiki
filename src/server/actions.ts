@@ -52,6 +52,14 @@ import {
 import { capture, promoteInbox } from '../core/inbox.js'
 import { planMaintenance, runMaintenance } from '../core/maintenance.js'
 import {
+  MAX_SNOOZE_DAYS,
+  REVISIT_RATINGS,
+  resolveRevisitConfig,
+  runRevisit,
+  type RevisitOp,
+  type RevisitRating,
+} from '../core/revisit.js'
+import {
   DEFAULT_RERANK_MODEL,
   describeRerankConfig,
   rerankCandidates,
@@ -132,6 +140,12 @@ const WRITE_ACTIONS = new Set([
   'scout/remove',
   'scout/clear',
   'scout/scan',
+  'revisit/rate',
+  'revisit/snooze',
+  'revisit/pause',
+  'revisit/resume',
+  'revisit/enroll',
+  'revisit/unenroll',
 ])
 
 export function actionRequiresWrite(action: string): boolean {
@@ -405,7 +419,7 @@ export async function handleAction(
       const clipped = await clipUrl(url, config.rawDir, { lang, onStatus: log, restrictNetwork: true })
       log(`${clipped.reused ? 'Already saved' : 'Saved'}: ${clipped.filename}`)
       if (!shouldIngest) return { clip: clipped }
-      const result = await ingest(config, { file: clipped.filename }, { onStatus: log, signal })
+      const result = await ingest(config, { file: clipped.filename, autoEnroll: true }, { onStatus: log, signal })
       return { clip: clipped, ingest: result }
     })
     return { status: 202, body: { job } }
@@ -1175,6 +1189,82 @@ export async function handleAction(
     })
     if (result.status === 'busy') return lockBusy(config)
     return { status: 200, body: result }
+  }
+
+  if (
+    action === 'revisit/rate' ||
+    action === 'revisit/snooze' ||
+    action === 'revisit/pause' ||
+    action === 'revisit/resume' ||
+    action === 'revisit/enroll' ||
+    action === 'revisit/unenroll'
+  ) {
+    const id = assertPageId(stringField(body, 'id'), 'id')
+    const wholeDays = (key: string, required: boolean): number | undefined => {
+      const value = numberField(body, key)
+      if (value === undefined) {
+        if (required) throw new BadRequestError(`“${key}” is required.`)
+        return undefined
+      }
+      if (!Number.isInteger(value) || value < 1 || value > MAX_SNOOZE_DAYS) {
+        throw new BadRequestError(`“${key}” must be a whole number from 1 to ${MAX_SNOOZE_DAYS}.`)
+      }
+      return value
+    }
+
+    let op: RevisitOp
+    switch (action) {
+      case 'revisit/rate': {
+        const rating = stringField(body, 'rating')
+        if (!rating || !(REVISIT_RATINGS as readonly string[]).includes(rating)) {
+          throw new BadRequestError('“rating” must be again, good, or easy.')
+        }
+        op = { type: 'rate', id, rating: rating as RevisitRating }
+        break
+      }
+      case 'revisit/snooze':
+        op = { type: 'snooze', id, days: wholeDays('days', true) as number }
+        break
+      case 'revisit/enroll':
+        op = { type: 'enroll', id, days: wholeDays('days', false) }
+        break
+      case 'revisit/pause':
+        op = { type: 'pause', id }
+        break
+      case 'revisit/resume':
+        op = { type: 'resume', id }
+        break
+      default:
+        op = { type: 'unenroll', id }
+    }
+
+    return pageOp(async () => {
+      const result = await runRevisit(config, op, { onWrite: deps.invalidate })
+      if (result.status === 'busy') return lockBusy(config)
+      return { status: 200, body: result }
+    })
+  }
+
+  if (action === 'settings/save' && body['revisit'] !== undefined && body['rerank'] === undefined) {
+    const raw = body['revisit']
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      throw new BadRequestError('“revisit” must be an object.')
+    }
+    const payload = raw as Record<string, unknown>
+    const autoEnroll = boolField(payload, 'autoEnroll')
+    const dailyLimit = numberField(payload, 'dailyLimit')
+    if (dailyLimit !== undefined && (!Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 100)) {
+      throw new BadRequestError('“revisit.dailyLimit” must be a whole number from 1 to 100.')
+    }
+    const current = resolveRevisitConfig(config)
+    const revisit = {
+      autoEnroll: autoEnroll ?? current.autoEnroll,
+      dailyLimit: dailyLimit ?? current.dailyLimit,
+    }
+    const persist = deps.saveConfig ?? setConfig
+    persist({ revisit })
+    config.revisit = revisit
+    return { status: 200, body: { revisit: resolveRevisitConfig(config) } }
   }
 
   if (action === 'settings/save') {

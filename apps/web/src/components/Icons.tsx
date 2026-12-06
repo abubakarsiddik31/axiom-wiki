@@ -280,6 +280,16 @@ export function InboxIcon(props: IconProps) {
   )
 }
 
+export function RevisitIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+      <path d="M20 4v4h-4" />
+      <path d="M12 8v4l2.5 1.5" opacity={0.6} />
+    </Icon>
+  )
+}
+
 export function ScoutIcon(props: IconProps) {
   return (
     <Icon {...props}>

@@ -5,6 +5,7 @@ import matter from 'gray-matter'
 import type { PageMeta } from './wiki.js'
 import { dirSize } from './wiki.js'
 import { extractLinks, type GraphEdge, type GraphNode, type WikiGraph } from './graph.js'
+import { parseRevisit, type RevisitState } from './revisit.js'
 
 /**
  * One pass over `wiki/pages` that produces both the page list and the link
@@ -18,6 +19,8 @@ export interface WikiSnapshot {
   wikiSizeBytes: number
   /** Existing page ids ordered by degree (desc), then by a stable hash. */
   rankedIds: string[]
+  /** Revisit schedules by page id. Pages without a valid `revisit` block are absent. */
+  revisits: Map<string, RevisitState>
 }
 
 function hashId(id: string): number {
@@ -43,11 +46,12 @@ export function buildWikiSnapshot(wikiDir: string): WikiSnapshot {
   const pages: PageMeta[] = []
   const nodes = new Map<string, GraphNode>()
   const edges: GraphEdge[] = []
+  const revisits = new Map<string, RevisitState>()
 
   const pagesDir = path.join(wikiDir, 'wiki/pages')
   const wikiSizeBytes = dirSize(path.join(wikiDir, 'wiki'))
   if (!fs.existsSync(pagesDir)) {
-    return { pages, graph: { nodes, edges, orphans: [], deadLinks: [] }, wikiSizeBytes, rankedIds: [] }
+    return { pages, graph: { nodes, edges, orphans: [], deadLinks: [] }, wikiSizeBytes, rankedIds: [], revisits }
   }
 
   for (const abs of walkDir(pagesDir)) {
@@ -94,6 +98,9 @@ export function buildWikiSnapshot(wikiDir: string): WikiSnapshot {
       exists: true,
     })
 
+    const schedule = parseRevisit(data['revisit'])
+    if (schedule) revisits.set(id, schedule)
+
     for (const targetId of extractLinks(content)) {
       edges.push({ from: id, to: targetId })
     }
@@ -136,6 +143,7 @@ export function buildWikiSnapshot(wikiDir: string): WikiSnapshot {
     graph: { nodes, edges, orphans, deadLinks: edges.filter((edge) => !isExisting(nodes, edge)) },
     wikiSizeBytes,
     rankedIds,
+    revisits,
   }
 }
 

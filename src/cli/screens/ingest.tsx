@@ -20,6 +20,8 @@ import { loadState, saveState, detectChanges, recordIngest, migrateFromLog, stat
 import { buildRecompilationPlan } from "../../core/compiler.js";
 import { acquireLock, releaseLock, getLockInfo } from "../../core/lock.js";
 import { withRetry, classifyError, friendlyErrorMessage } from "../../core/retry.js";
+import { autoEnrollSources } from "../../core/revisit.js";
+import { idFromPagePath } from "../../core/page-ops.js";
 import ignore from "ignore";
 
 const DEBUG = process.env['AXIOM_DEBUG'] === '1'
@@ -428,6 +430,10 @@ export function IngestScreen({ file, interactive = false, lang, onExit }: Props)
       const state = loadState(config.wikiDir);
       recordIngest(state, currentFile, filepath, currentPages);
       saveState(config.wikiDir, state);
+      // A captured link is scheduled for revisit; local files are not.
+      if (file && isUrl(file)) {
+        autoEnrollSources(config, currentFile, { fallbackIds: currentPages.map(idFromPagePath) });
+      }
     } catch {
       /* best effort */
     }
@@ -552,6 +558,9 @@ export function IngestScreen({ file, interactive = false, lang, onExit }: Props)
       const state = loadState(config.wikiDir);
       recordIngest(state, filename, filepath, pagesFound);
       saveState(config.wikiDir, state);
+      if (file && isUrl(file)) {
+        autoEnrollSources(config, filename, { fallbackIds: pagesFound.map(idFromPagePath) });
+      }
 
       // Usage + cost
       const usage = (result as any).usage ?? null;

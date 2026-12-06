@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 
 import { ApiError, api } from '../api'
 import { useAsync, useTitle } from '../hooks'
+import { formatDay, pluralize } from '../format'
 import { Markdown } from '../components/Markdown'
 import { Badge, EmptyState, ErrorPanel, LoadingPage, SectionLabel } from '../components/ui'
 import {
@@ -85,6 +86,8 @@ export function PageView() {
   const [renameTo, setRenameTo] = useState('')
   const [mergeTarget, setMergeTarget] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [revisitBusy, setRevisitBusy] = useState(false)
+  const [revisitError, setRevisitError] = useState<string | null>(null)
 
   const anchor = useMemo(() => location.hash.replace(/^#/, ''), [location.hash])
   useTitle(data?.frontmatter.title)
@@ -106,6 +109,23 @@ export function PageView() {
   const category = frontmatter.category || id.split('/')[0] || 'uncategorised'
   const slug = id.split('/').pop() ?? id
   const writeMode = config.data?.writeMode ?? false
+  // YYYY-MM-DD strings compare in date order; "today" is the reader's local date.
+  const localToday = new Date()
+  const todayKey = `${localToday.getFullYear()}-${String(localToday.getMonth() + 1).padStart(2, '0')}-${String(localToday.getDate()).padStart(2, '0')}`
+  const revisitDue = Boolean(data.revisit && !data.revisit.paused && data.revisit.next <= todayKey)
+
+  async function changeRevisit(work: () => Promise<unknown>) {
+    setRevisitBusy(true)
+    setRevisitError(null)
+    try {
+      await work()
+      reload()
+    } catch (err) {
+      setRevisitError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRevisitBusy(false)
+    }
+  }
 
   async function linkMention(sourceId: string) {
     setLinkBusy(sourceId)
@@ -364,6 +384,91 @@ export function PageView() {
               ) : (
                 <p className="font-mono text-[0.68rem] text-graphite">No source files recorded.</p>
               )}
+            </div>
+          </section>
+
+          <section className="border border-line bg-surface/30" aria-labelledby="revisit-heading">
+            <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+              <h2 id="revisit-heading" className="font-display text-[0.82rem] font-semibold text-ghost">
+                Revisit
+              </h2>
+              {data.revisit ? (
+                <Badge tone={data.revisit.paused ? 'default' : revisitDue ? 'amber' : 'cyan'}>
+                  {data.revisit.paused ? 'paused' : revisitDue ? 'due' : 'scheduled'}
+                </Badge>
+              ) : (
+                <Badge>off</Badge>
+              )}
+            </div>
+            <div className="px-4 py-3">
+              {revisitError ? (
+                <p className="mb-2 border border-danger/30 bg-danger/5 px-2 py-1 font-mono text-[0.62rem] text-danger">
+                  {revisitError}
+                </p>
+              ) : null}
+              {data.revisit ? (
+                <>
+                  <dl className="space-y-1.5 font-mono text-[0.66rem]">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-graphite">next look</dt>
+                      <dd className="text-ghost">{data.revisit.paused ? 'paused' : formatDay(data.revisit.next)}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-graphite">gap</dt>
+                      <dd className="text-ghost">{pluralize(data.revisit.interval, 'day')}</dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <dt className="text-graphite">reviewed</dt>
+                      <dd className="text-ghost">{data.revisit.count}×</dd>
+                    </div>
+                  </dl>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void changeRevisit(() =>
+                          data.revisit?.paused ? api.revisitResume(id) : api.revisitPause(id),
+                        )
+                      }
+                      disabled={!writeMode || revisitBusy}
+                      title={writeMode ? undefined : 'Restart with axiom-wiki serve --allow-write'}
+                      className="border border-line px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-graphite hover:border-cyan hover:text-cyan disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {data.revisit.paused ? 'Resume' : 'Pause'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void changeRevisit(() => api.revisitUnenroll(id))}
+                      disabled={!writeMode || revisitBusy}
+                      title={writeMode ? undefined : 'Restart with axiom-wiki serve --allow-write'}
+                      className="border border-line px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-graphite hover:border-danger hover:text-danger disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Stop reminding me
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="font-mono text-[0.66rem] leading-relaxed text-graphite">
+                    Not scheduled. Turn this on to see the page again after a day, then after longer and
+                    longer gaps.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void changeRevisit(() => api.revisitEnroll(id))}
+                    disabled={!writeMode || revisitBusy}
+                    title={writeMode ? undefined : 'Restart with axiom-wiki serve --allow-write'}
+                    className="mt-3 border border-cyan/40 bg-cyan/10 px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-cyan disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Remind me tomorrow
+                  </button>
+                </>
+              )}
+              {!writeMode && config.data ? (
+                <p className="mt-2 font-mono text-[0.6rem] leading-relaxed text-graphite">
+                  Read-only server. Restart with <code className="text-cyan">--allow-write</code> to change this.
+                </p>
+              ) : null}
             </div>
           </section>
 

@@ -2,7 +2,13 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { insert } from '@orama/orama';
-import { generateEmbedding, generateEmbeddings, getDefaultModel } from './embeddings.js';
+import {
+  generateEmbedding,
+  generateEmbeddings,
+  getDefaultModel,
+  assertEmbeddingCredentials,
+  warnEmbeddingsOnce,
+} from './embeddings.js';
 import {
   getOrama,
   indexPageChunks,
@@ -195,10 +201,19 @@ export function chunkMarkdownPage(
 export async function reindexWiki(
   config: AxiomConfig,
   options?: { batchSize?: number; onProgress?: (indexed: number, total: number) => void }
-): Promise<{ count: number; chunksCount: number }> {
+): Promise<{ count: number; chunksCount: number; warning?: string }> {
   const { embeddings, wikiDir } = config;
   if (!embeddings || embeddings.provider === 'none') {
     return { count: 0, chunksCount: 0 };
+  }
+
+  // Checked before clearIndex so a missing key does not wipe a working index.
+  try {
+    assertEmbeddingCredentials(config);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    warnEmbeddingsOnce(reason);
+    return { count: 0, chunksCount: 0, warning: `semantic indexing skipped: ${reason}` };
   }
 
   await clearIndex(config);
@@ -230,6 +245,8 @@ export async function reindexWiki(
 
   const db = await getOrama(config);
   let indexedChunks = 0;
+  let failedBatches = 0;
+  let firstBatchError = '';
 
   for (let i = 0; i < allChunks.length; i += batchSize) {
     const batch = allChunks.slice(i, i + batchSize);
@@ -265,6 +282,8 @@ export async function reindexWiki(
       }
     } catch (err) {
       console.error(`[indexing] Batch embedding failed at offset ${i}: ${err}`);
+      failedBatches++;
+      if (!firstBatchError) firstBatchError = err instanceof Error ? err.message : String(err);
     }
   }
 
@@ -286,7 +305,13 @@ export async function reindexWiki(
   };
   saveSearchManifest(wikiDir, manifest);
 
-  return { count: pages.length, chunksCount: indexedChunks };
+  return {
+    count: pages.length,
+    chunksCount: indexedChunks,
+    ...(failedBatches > 0
+      ? { warning: `semantic indexing incomplete: ${failedBatches} batch(es) failed (${firstBatchError})` }
+      : {}),
+  };
 }
 
 export async function indexWikiPage(config: AxiomConfig, pageRelPath: string): Promise<void> {
@@ -353,4 +378,46 @@ export async function indexWikiPage(config: AxiomConfig, pageRelPath: string): P
   if (process.env['AXIOM_DEBUG'] === '1') {
     console.error(`[indexing] Indexed ${pageRelPath} (${chunks.length} chunks)`);
   }
+}
+
+/**
+ * Index several pages, never throwing. Used after ingest, where a page is still
+ * readable without a vector. Returns one warning for the whole run (the first
+ * failure and how many pages it affected), not one per page. A missing
+ * embeddings credential stops before any page is tried: every page would fail
+ * the same way and nothing is sent.
+ */
+export async function indexPagesBestEffort(
+  config: AxiomConfig,
+  pages: string[],
+): Promise<{ indexed: number; warning?: string }> {
+  if (!config.embeddings || config.embeddings.provider === 'none' || pages.length === 0) {
+    return { indexed: 0 };
+  }
+  try {
+    assertEmbeddingCredentials(config);
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    warnEmbeddingsOnce(reason);
+    return { indexed: 0, warning: `semantic indexing skipped: ${reason}` };
+  }
+
+  let indexed = 0;
+  let failed = 0;
+  let firstError = '';
+  for (const page of pages) {
+    try {
+      await indexWikiPage(config, page);
+      indexed++;
+    } catch (err) {
+      failed++;
+      if (!firstError) firstError = err instanceof Error ? err.message : String(err);
+    }
+  }
+  await persistOrama(config).catch(() => {});
+  if (failed === 0) return { indexed };
+  return {
+    indexed,
+    warning: `semantic indexing skipped for ${failed} of ${pages.length} page(s): ${firstError}`,
+  };
 }

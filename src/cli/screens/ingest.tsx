@@ -12,7 +12,7 @@ import { clipUrl } from "../../core/clip.js";
 import { parseYouTubeUrl } from "../../core/youtube.js";
 import type { CoreMessage } from "../../agent/types.js";
 import { updateIndex, updateMOC, appendLog, snapshotWiki, diffWiki } from "../../core/wiki.js";
-import { indexWikiPage, persistOrama } from "../../core/indexing.js";
+import { indexPagesBestEffort } from "../../core/indexing.js";
 import { getIngestedFromLog } from "../../core/sources.js";
 import { calcCost, appendUsageLog } from "../../core/usage.js";
 import { loadIgnorePatterns } from "../../core/watcher.js";
@@ -410,15 +410,13 @@ export function IngestScreen({ file, interactive = false, lang, onExit }: Props)
       // Index new pages
       if (config.embeddings && config.embeddings.provider !== 'none') {
         setLiveLines((prev) => [...prev, { text: "⠸ Updating semantic index…", color: "yellow" }]);
-        for (const p of currentPages) {
-          try {
-            await indexWikiPage(config, p);
-          } catch (e) {
-            // Silently fail indexing
-          }
-        }
-        await persistOrama(config);
-        setLiveLines((prev) => [...prev, { text: "✓ Semantic index updated", color: "green" }]);
+        const indexing = await indexPagesBestEffort(config, currentPages);
+        setLiveLines((prev) => [
+          ...prev,
+          indexing.warning
+            ? { text: `⚠ ${indexing.warning}`, color: "yellow" }
+            : { text: "✓ Semantic index updated", color: "green" },
+        ]);
       }
 
       await appendLog(config.wikiDir, currentFile, "ingest");
@@ -541,15 +539,13 @@ export function IngestScreen({ file, interactive = false, lang, onExit }: Props)
       // Index new pages (redundant if agent used write_page tool, but good for safety)
       if (config.embeddings && config.embeddings.provider !== 'none') {
         setLiveLines((prev) => [...prev, { text: "⠸ Updating semantic index…", color: "yellow" }]);
-        for (const p of pagesFound) {
-          try {
-            await indexWikiPage(config, p);
-          } catch (e) {
-            // Silently fail indexing
-          }
-        }
-        await persistOrama(config);
-        setLiveLines((prev) => [...prev, { text: "✓ Semantic index updated", color: "green" }]);
+        const indexing = await indexPagesBestEffort(config, pagesFound);
+        setLiveLines((prev) => [
+          ...prev,
+          indexing.warning
+            ? { text: `⚠ ${indexing.warning}`, color: "yellow" }
+            : { text: "✓ Semantic index updated", color: "green" },
+        ]);
       }
 
       await appendLog(config.wikiDir, filename, "ingest");

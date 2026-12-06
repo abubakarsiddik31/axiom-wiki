@@ -2,7 +2,7 @@ import { create, insert, search, save, load, remove, type AnyOrama, type Results
 import fs from 'fs';
 import path from 'path';
 import type { AxiomConfig } from '../../config/index.js';
-import { generateEmbedding, getDefaultModel } from '../embeddings.js';
+import { generateEmbedding, getDefaultModel, EmbeddingKeyError } from '../embeddings.js';
 
 export interface SearchDoc {
   id: string;
@@ -259,7 +259,10 @@ export async function hybridSearch(config: AxiomConfig, query: string, limit = 1
       similarity: 0.1, // Minimum similarity threshold
     });
   } catch (err) {
-    console.error(`[orama] Semantic search failed: ${err}. Falling back to keyword.`);
+    // A missing embeddings key was already reported once for this process.
+    if (!(err instanceof EmbeddingKeyError)) {
+      console.error(`[orama] Semantic search failed: ${err}. Falling back to keyword.`);
+    }
     return search(db, {
       term: query,
       limit,

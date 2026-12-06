@@ -6,7 +6,7 @@ import { count } from '@orama/orama'
 import { getConfig, setConfig, type AxiomConfig } from '../../config/index.js'
 import { reindexWiki } from '../../core/indexing.js'
 import { getOrama, checkEmbeddingConsistency, loadSearchManifest } from '../../core/search/orama-store.js'
-import { getKnownDimensions, probeEmbeddingDimensions } from '../../core/embeddings.js'
+import { getKnownDimensions, probeEmbeddingDimensions, EmbeddingKeyError, resolveEmbeddingApiKey } from '../../core/embeddings.js'
 import path from 'path'
 import fs from 'fs'
 
@@ -29,6 +29,9 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
   const [apiKey, setApiKey] = useState(config?.embeddings?.apiKey ?? '')
   const [model, setModel] = useState(config?.embeddings?.model ?? '')
   const [reindexCount, setReindexCount] = useState(0)
+  const [warning, setWarning] = useState('')
+  const [keyError, setKeyError] = useState('')
+  const [notice, setNotice] = useState('')
   const [isReindexing, setIsReindexing] = useState(false)
   const [oramaStatus, setOramaStatus] = useState<{ totalPages: number; lastSyncAt: string | null } | null>(null)
 
@@ -44,6 +47,7 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
         setIsReindexing(true)
         const result = await reindexWiki(config)
         setReindexCount(result.count)
+        setWarning(result.warning ?? '')
         setIsReindexing(false)
         setStep('done')
       }
@@ -133,10 +137,17 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
   }
 
   if (step === 'apiKey') {
+    // The chat key is only reused for the same provider; anything else needs its own key.
+    const canReuseChatKey = provider === config.provider && Boolean(config.apiKey)
     return (
       <Box flexDirection="column" padding={1}>
         <Text bold>Enter API Key for {provider}:</Text>
-        <Text color="gray">(Press Enter to use main API key if applicable)</Text>
+        {canReuseChatKey ? (
+          <Text color="gray">(Press Enter to reuse your {config.provider} key from model setup)</Text>
+        ) : (
+          <Text color="gray">(Required: your {config.provider} key is never sent to a different provider)</Text>
+        )}
+        {keyError ? <Text color="yellow">{keyError}</Text> : null}
         <Box marginTop={1}>
           <Text>{'> '}</Text>
           <TextInput
@@ -144,7 +155,21 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
             onChange={setApiKey}
             mask="•"
             onSubmit={(val) => {
-              setApiKey(val.trim())
+              const trimmed = val.trim()
+              try {
+                resolveEmbeddingApiKey({
+                  ...config,
+                  embeddings: { provider, apiKey: trimmed || undefined },
+                })
+              } catch (err) {
+                if (err instanceof EmbeddingKeyError) {
+                  setKeyError(`Enter an API key for ${provider}.`)
+                  return
+                }
+                throw err
+              }
+              setKeyError('')
+              setApiKey(trimmed)
               setStep('model')
             }}
           />
@@ -183,7 +208,19 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
                   dimensions: knownDim,
                 },
               }
-              const dimensions = await probeEmbeddingDimensions(tempConfig)
+              let dimensions: number
+              try {
+                dimensions = await probeEmbeddingDimensions(tempConfig, 3000, (reason) =>
+                  setNotice(`Could not probe the vector size (${reason}); using ${knownDim}.`),
+                )
+              } catch (err) {
+                if (err instanceof EmbeddingKeyError) {
+                  setKeyError(err.message)
+                  setStep('apiKey')
+                  return
+                }
+                throw err
+              }
               setConfig({
                 embeddings: {
                   provider,
@@ -240,7 +277,12 @@ export function EmbedScreen({ setup, reindex, status, onExit }: Props) {
   if (step === 'done') {
     return (
       <Box flexDirection="column" padding={1}>
-        <Text bold color="green">✓ Semantic Search configured successfully!</Text>
+        {warning ? (
+          <Text bold color="yellow">⚠ {warning}</Text>
+        ) : (
+          <Text bold color="green">✓ Semantic Search configured successfully!</Text>
+        )}
+        {notice ? <Text color="yellow">{notice}</Text> : null}
         <Box marginTop={1}>
           <Text>Indexed <Text bold>{reindexCount}</Text> pages.</Text>
         </Box>

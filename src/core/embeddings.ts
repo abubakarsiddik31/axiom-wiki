@@ -2,6 +2,7 @@ import { google, createGoogleGenerativeAI } from '@ai-sdk/google';
 import { openai, createOpenAI } from '@ai-sdk/openai';
 import { embed, embedMany } from 'ai';
 import type { AxiomConfig } from '../config/index.js';
+import { PROVIDERS } from '../config/models.js';
 
 export interface EmbeddingResult {
   embedding: number[];
@@ -9,6 +10,102 @@ export interface EmbeddingResult {
 
 export interface EmbedManyResult {
   embeddings: number[][];
+}
+
+/**
+ * Thrown when the configured embeddings provider has no usable credential of
+ * its own. It is a configuration problem, not a transient failure: callers
+ * degrade to keyword search and say why, they do not retry.
+ */
+export class EmbeddingKeyError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EmbeddingKeyError';
+  }
+}
+
+function providerLabel(id: string): string {
+  return (PROVIDERS as Record<string, { label: string } | undefined>)[id]?.label ?? id;
+}
+
+/**
+ * The API key for the embeddings provider, or undefined when none is needed
+ * (Ollama).
+ *
+ * A key is only ever sent to the vendor it belongs to. The chat provider's key
+ * is reused only when embeddings use that same provider id. OpenAI-compatible
+ * chat providers (OpenRouter, DeepSeek, Groq, Mistral, xAI) are separate vendors
+ * even though they share the OpenAI client, so their keys never fall back to
+ * OpenAI embeddings. When no key can be resolved this throws instead of
+ * guessing.
+ */
+export function resolveEmbeddingApiKey(config: AxiomConfig): string | undefined {
+  const { embeddings } = config;
+  if (!embeddings || embeddings.provider === 'none') {
+    throw new Error('Embeddings not configured');
+  }
+  const provider = embeddings.provider;
+  if (provider === 'ollama') return undefined;
+
+  const explicit = embeddings.apiKey?.trim();
+  if (explicit) return explicit;
+
+  if (config.provider === provider && config.apiKey) return config.apiKey;
+
+  // A key the user stored for this vendor when switching chat providers.
+  const saved = (config.providerApiKeys as Record<string, string | undefined> | undefined)?.[provider];
+  if (saved) return saved;
+
+  throw new EmbeddingKeyError(
+    `Semantic search uses ${providerLabel(provider)} embeddings and needs its own API key; ` +
+      `your ${providerLabel(config.provider)} key is not sent to a different provider. ` +
+      'Run "axiom-wiki embed --setup" to add a key (or pick Ollama, or turn semantic search off). ' +
+      'Searches use keywords only until then.',
+  );
+}
+
+/** Throws EmbeddingKeyError when embeddings are enabled but have no credential. */
+export function assertEmbeddingCredentials(config: AxiomConfig): void {
+  if (!config.embeddings || config.embeddings.provider === 'none') return;
+  resolveEmbeddingApiKey(config);
+}
+
+let warnedReasons = new Set<string>();
+
+/** Print a semantic-search warning once per process per distinct reason. */
+export function warnEmbeddingsOnce(reason: string): void {
+  if (warnedReasons.has(reason)) return;
+  warnedReasons.add(reason);
+  console.warn(`[semantic search] ${reason}`);
+}
+
+/** Test hook: forget which warnings were already shown. */
+export function resetEmbeddingWarnings(): void {
+  warnedReasons = new Set<string>();
+}
+
+/** resolveEmbeddingApiKey, plus the one visible warning for a missing key. */
+function keyFor(config: AxiomConfig): string | undefined {
+  try {
+    return resolveEmbeddingApiKey(config);
+  } catch (err) {
+    if (err instanceof EmbeddingKeyError) warnEmbeddingsOnce(err.message);
+    throw err;
+  }
+}
+
+/**
+ * The embeddings provider init offers for a chat provider, or null when that
+ * chat provider has no embeddings of its own. Anthropic, OpenRouter, DeepSeek,
+ * Groq, Mistral and xAI cannot be defaulted to Google: that would need a
+ * Google key the user never entered.
+ */
+export function defaultEmbeddingProviderFor(
+  chatProvider: AxiomConfig['provider'],
+): 'google' | 'openai' | 'ollama' | null {
+  return chatProvider === 'google' || chatProvider === 'openai' || chatProvider === 'ollama'
+    ? chatProvider
+    : null;
 }
 
 export async function generateEmbedding(config: AxiomConfig, text: string): Promise<number[]> {
@@ -19,7 +116,7 @@ export async function generateEmbedding(config: AxiomConfig, text: string): Prom
 
   const provider = embeddings.provider;
   const modelId = embeddings.model || getDefaultModel(provider);
-  const apiKey = embeddings.apiKey || config.apiKey;
+  const apiKey = keyFor(config);
 
   if (provider === 'google') {
     const googleProvider = createGoogleGenerativeAI({ apiKey });
@@ -73,7 +170,7 @@ export async function generateEmbeddings(config: AxiomConfig, texts: string[]): 
 
   const provider = embeddings.provider;
   const modelId = embeddings.model || getDefaultModel(provider);
-  const apiKey = embeddings.apiKey || config.apiKey;
+  const apiKey = keyFor(config);
 
   if (provider === 'google') {
     const googleProvider = createGoogleGenerativeAI({ apiKey });
@@ -167,11 +264,22 @@ export function getKnownDimensions(modelId: string, provider?: string): number |
   return null;
 }
 
-export async function probeEmbeddingDimensions(config: AxiomConfig, timeoutMs = 3000): Promise<number> {
+/**
+ * Ask the provider for the real vector size, falling back to the known size of
+ * the model. A missing credential throws EmbeddingKeyError (nothing is sent);
+ * any other probe failure calls `onFallback` with the reason and keeps going.
+ */
+export async function probeEmbeddingDimensions(
+  config: AxiomConfig,
+  timeoutMs = 3000,
+  onFallback?: (reason: string) => void,
+): Promise<number> {
   const { embeddings } = config;
   if (!embeddings || embeddings.provider === 'none') {
     return 768;
   }
+
+  assertEmbeddingCredentials(config);
 
   const modelId = embeddings.model || getDefaultModel(embeddings.provider);
   const known = getKnownDimensions(modelId, embeddings.provider);
@@ -185,7 +293,9 @@ export async function probeEmbeddingDimensions(config: AxiomConfig, timeoutMs = 
     if (Array.isArray(vector) && vector.length > 0) {
       return vector.length;
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof EmbeddingKeyError) throw err;
+    onFallback?.(err instanceof Error ? err.message : String(err));
     if (known) return known;
     return 768;
   }

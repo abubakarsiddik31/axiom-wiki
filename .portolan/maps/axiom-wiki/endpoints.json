@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "site": "axiom-wiki",
+  "generated_at": "2026-12-06T10:01:47.376Z",
+  "endpoints": [
+    {
+      "id": "GET /api/v1/config",
+      "method": "GET",
+      "path": "/api/v1/config",
+      "status": [
+        200
+      ],
+      "pages": [
+        "inbox",
+        "scout",
+        "ask",
+        "sources",
+        "import",
+        "integrity",
+        "settings"
+      ],
+      "count": 7,
+      "response_keys": [
+        "embeddings",
+        "forensicCitations",
+        "model",
+        "obsidianCompat",
+        "provider",
+        "rawDir",
+        "rerank",
+        "wikiDir",
+        "writeMode"
+      ]
+    },
+    {
+      "id": "GET /api/v1/graph",
+      "method": "GET",
+      "path": "/api/v1/graph",
+      "status": [
+        200
+      ],
+      "pages": [
+        "graph"
+      ],
+      "count": 1,
+      "query": [
+        "limit"
+      ],
+      "response_keys": [
+        "deadLinkCount",
+        "deadLinks",
+        "edges",
+        "nodes",
+        "orphanCount",
+        "orphans",
+        "totalEdges",
+        "totalNodes",
+        "truncated"
+      ]
+    },
+    {
+      "id": "GET /api/v1/integrity",
+      "method": "GET",
+      "path": "/api/v1/integrity",
+      "status": [
+        200
+      ],
+      "pages": [
+        "integrity"
+      ],
+      "count": 1,
+      "response_keys": [
+        "contradictions",
+        "counts",
+        "deadLinks",
+        "generatedAt",
+        "orphans",
+        "pagesWithoutSummary",
+        "pagesWithoutTags"
+      ]
+    },
+    {
+      "id": "GET /api/v1/jobs",
+      "method": "GET",
+      "path": "/api/v1/jobs",
+      "status": [
+        200
+      ],
+      "pages": [
+        "home",
+        "pages",
+        "inbox",
+        "scout",
+        "ask",
+        "sources",
+        "import",
+        "graph",
+        "integrity",
+        "settings"
+      ],
+      "count": 10,
+      "response_keys": [
+        "jobs"
+      ]
+    },
+    {
+      "id": "GET /api/v1/overview",
+      "method": "GET",
+      "path": "/api/v1/overview",
+      "status": [
+        200
+      ],
+      "pages": [
+        "home",
+        "pages",
+        "inbox",
+        "scout",
+        "ask",
+        "sources",
+        "import",
+        "graph",
+        "integrity",
+        "settings"
+      ],
+      "count": 11,
+      "response_keys": [
+        "inboxCount",
+        "recent",
+        "scoutPending",
+        "status"
+      ]
+    },
+    {
+      "id": "GET /api/v1/pages",
+      "method": "GET",
+      "path": "/api/v1/pages",
+      "status": [
+        200
+      ],
+      "pages": [
+        "pages",
+        "inbox"
+      ],
+      "count": 2,
+      "query": [
+        "cat",
+        "limit",
+        "sort"
+      ],
+      "response_keys": [
+        "facets",
+        "nextCursor",
+        "pages",
+        "total"
+      ]
+    },
+    {
+      "id": "GET /api/v1/scout",
+      "method": "GET",
+      "path": "/api/v1/scout",
+      "status": [
+        200
+      ],
+      "pages": [
+        "scout"
+      ],
+      "count": 1,
+      "response_keys": [
+        "dropDir",
+        "items",
+        "mention",
+        "name",
+        "queueUrl",
+        "shareUrl",
+        "summary",
+        "token",
+        "worker"
+      ]
+    },
+    {
+      "id": "GET /api/v1/sources",
+      "method": "GET",
+      "path": "/api/v1/sources",
+      "status": [
+        200
+      ],
+      "pages": [
+        "sources"
+      ],
+      "count": 1,
+      "response_keys": [
+        "lock",
+        "rawFiles",
+        "sources"
+      ]
+    },
+    {
+      "id": "GET /api/v1/threads",
+      "method": "GET",
+      "path": "/api/v1/threads",
+      "status": [
+        200
+      ],
+      "pages": [
+        "ask"
+      ],
+      "count": 1,
+      "response_keys": [
+        "threads"
+      ]
+    },
+    {
+      "id": "GET /api/v1/watch",
+      "method": "GET",
+      "path": "/api/v1/watch",
+      "status": [
+        200
+      ],
+      "pages": [
+        "sources"
+      ],
+      "count": 1,
+      "response_keys": [
+        "lastEvent",
+        "running",
+        "startedAt"
+      ]
+    }
+  ]
+}

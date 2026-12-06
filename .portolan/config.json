@@ -1,0 +1,22 @@
+{
+  "site": "axiom-wiki",
+  "maps": ".portolan/maps",
+  "skills": ".portolan/skills",
+  "policies": ".portolan/policies",
+  "database": ".portolan/state/portolan.db",
+  "traces": ".portolan/state/traces",
+  "host": "127.0.0.1",
+  "port": 4200,
+  "headless": true,
+  "sessionTtlMs": 1800000,
+  "maxOpenSessions": 100,
+  "cleanupIntervalMs": 60000,
+  "recoverSessions": true,
+  "logLevel": "info",
+  "baseUrl": "http://127.0.0.1:17170",
+  "qa": {
+    "baseUrl": "http://127.0.0.1:17170",
+    "evidence": "failures",
+    "timeoutMs": 15000
+  }
+}

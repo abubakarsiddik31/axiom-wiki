@@ -1,0 +1,129 @@
+{
+  "site": "axiom-wiki",
+  "created_at": "2026-12-06T10:01:13.169Z",
+  "tasks": [
+    {
+      "id": "task_1",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at / has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_2",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /pages has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_3",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /inbox has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_4",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /scout has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_5",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /ask has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_6",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /sources has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_7",
+      "kind": "add_params",
+      "source": "dom",
+      "op": "clip",
+      "message": "add three parameter sets for clip (https_example_com_article) before verification"
+    },
+    {
+      "id": "task_8",
+      "kind": "add_params",
+      "source": "dom",
+      "op": "ingest",
+      "message": "add three parameter sets for ingest (combobox_0) before verification"
+    },
+    {
+      "id": "task_9",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /import has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_10",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /graph has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_11",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /integrity has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_12",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /settings has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_13",
+      "kind": "confirm_effect",
+      "source": "dom",
+      "op": "clip",
+      "message": "clip is a write; verify it explicitly with --verify-writes"
+    },
+    {
+      "id": "task_14",
+      "kind": "confirm_effect",
+      "source": "dom",
+      "op": "ingest",
+      "message": "ingest is a write; verify it explicitly with --verify-writes"
+    },
+    {
+      "id": "task_15",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "reset_view",
+      "message": "reset_view has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_16",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "zoom_in",
+      "message": "zoom_in has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_17",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "zoom_out",
+      "message": "zoom_out has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_18",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "discard",
+      "message": "discard has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_19",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "all_122",
+      "message": "all_122 has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    }
+  ]
+}

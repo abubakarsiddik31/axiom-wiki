@@ -6,3 +6,4 @@ dist/
 TODO.local.md
 axiom/
 .axiom/
+.claude/worktrees/

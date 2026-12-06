@@ -561,6 +561,8 @@ export interface RevisitItem {
   notes?: string
   /** The link back to the original. Only filled for queue items. */
   source?: RevisitSource
+  /** The gap in days each rating would lead to. Only filled for queue items. */
+  intervals?: Record<RevisitRating, number>
 }
 
 export interface RevisitPlan {
@@ -797,7 +799,15 @@ export function planRevisit(wikiDir: string, today: string, options: PlanOptions
   paused.sort(compareUpcoming)
 
   const shown = due.slice(0, limit)
-  for (const item of shown) Object.assign(item, readDetails(wikiDir, options.rawDir, item.id))
+  for (const item of shown) {
+    Object.assign(item, readDetails(wikiDir, options.rawDir, item.id), {
+      intervals: {
+        again: nextInterval(item.interval, 'again'),
+        good: nextInterval(item.interval, 'good'),
+        easy: nextInterval(item.interval, 'easy'),
+      },
+    })
+  }
 
   return {
     today,

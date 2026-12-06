@@ -27,6 +27,12 @@ const POLL_ALARM = 'axiom-poll'
 
 const doFetch: FetchLike = (input, init) => fetch(input, init)
 
+// The Scout token lives in chrome.storage.local. By default that area is also readable from content
+// scripts, and the article reader is injected into pages as one. Restrict it to the extension's own
+// pages and worker so nothing running in a web page's context can reach the token. Done on every
+// worker start, before anything is injected.
+void chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' }).catch(() => undefined)
+
 // ── Storage ───────────────────────────────────────────────────────────────
 
 async function loadSettings(): Promise<Settings> {

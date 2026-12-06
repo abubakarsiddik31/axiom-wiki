@@ -9,6 +9,7 @@ import { getConfig } from '../src/config/index.js'
 import type { RerankConfig } from '../src/config/index.js'
 import { openUrlInBrowser, runAuthCommand } from '../src/auth/command.js'
 import { startServer } from '../src/server/index.js'
+import { buildServeOptions } from '../src/server/serve-options.js'
 
 function requireConfig() {
   if (!hasConfig()) {
@@ -286,18 +287,17 @@ program
     const config = getConfig()
     if (!config) return
     try {
-      await startServer({
-        config,
-        port: Number(opts.port),
-        host: opts.host,
-        open: opts.open,
-        allowWrite: opts.allowWrite,
-        maintainIntervalMinutes: opts.maintainInterval
-          ? Number(opts.maintainInterval)
-          : undefined,
-        scout: opts.scout,
-        scoutPort: opts.scoutPort ? Number(opts.scoutPort) : undefined,
-      })
+      await startServer(
+        buildServeOptions(config, {
+          port: opts.port,
+          host: opts.host,
+          open: opts.open,
+          allowWrite: opts.allowWrite,
+          maintainInterval: opts.maintainInterval,
+          scout: opts.scout,
+          scoutPort: opts.scoutPort,
+        }),
+      )
     } catch (err) {
       console.error(err instanceof Error ? err.message : String(err))
       process.exit(1)

@@ -1,0 +1,22 @@
+{
+  "name": "@axiom-wiki/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Experimental Electron shell for Axiom Wiki. Runs the Axiom server in-process and renders the existing web app.",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "pnpm run build && electron .",
+    "smoke": "pnpm run build && electron . --smoke"
+  },
+  "dependencies": {
+    "axiom-wiki": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "electron": "^45.6.1",
+    "typescript": "^6.0.2"
+  }
+}

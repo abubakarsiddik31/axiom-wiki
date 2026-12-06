@@ -55,6 +55,8 @@ Or with pnpm dlx (no global install required):
 | `analyze_graph` | Find orphan pages, dead links, or inspect page connections |
 | `get_backlinks` | Find all pages linking to a specific page ("what links here") |
 | `verify_citations` | Forensically verify citations against raw source files |
+| `get_revisit_queue` | Pages due for another look today, most overdue first, with your notes and a link to the original. Read-only. See [Revisit](/guides/revisit) |
+| `rate_revisit` | Record that you revisited a page (`again`, `good` or `easy`) and schedule the next look. Offered over MCP only |
 
 ### Auto-update tools
 

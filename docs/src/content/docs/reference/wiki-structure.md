@@ -74,6 +74,15 @@ updatedAt: "2026-04-10"
 ---
 ```
 
+A page can also carry an optional `revisit` block, which schedules it for another look (see [Revisit](/guides/revisit)). It is written and updated by `axiom-wiki revisit` and the web app, and ingest leaves it in place:
+
+```yaml
+revisit:
+  next: "2026-12-07"
+  interval: 3
+  count: 2
+```
+
 ## Categories
 
 | Category | Contains |
@@ -151,3 +160,5 @@ grep "^## \[" wiki/log.md | tail -5       # last 5 operations
 grep "ingest" wiki/log.md | wc -l          # total sources ingested
 grep "ingest" wiki/usage.log               # cost breakdown per ingest
 ```
+
+Each line is `## [date] kind | entry`. Besides `ingest` and `query`, the log records `maintain` and `revisit` (for example `## [2026-12-06] revisit | rate good sources/my-video`). Only `ingest` lines count as ingested sources.

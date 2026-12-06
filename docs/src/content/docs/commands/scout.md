@@ -257,8 +257,13 @@ An item is marked `running` before its work starts. If the process is killed mid
 - **Client content is untrusted text.** See [Security of client content](#security-of-client-content): bounded size, stored outside the queue, never returned by the API, and serialized safely into `raw/`.
 - **Notes are untrusted text.** They are escaped before they reach a wiki page (see above) and are labelled as commentary in the ingest prompt.
 
+## Revisit
+
+The source page made from a shared link is scheduled for another look the next day, then after longer gaps (see [Revisit](/guides/revisit)). Your `## My notes` block and timestamps are what the Revisit card shows. Turn this off with `revisit.autoEnroll: false`. Text notes filed in the inbox and dropped local files are not scheduled automatically.
+
 ## Related
 
+- [`revisit`](/commands/revisit) — what is due today.
 - [`watch`](/commands/watch) — the older folder watcher for `raw/`.
 - [`clip`](/commands/clip) — one-off URL clipping.
 - [`serve`](/commands/serve) — the web app, including the Scout page.

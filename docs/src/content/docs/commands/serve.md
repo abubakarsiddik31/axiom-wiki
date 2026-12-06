@@ -29,6 +29,7 @@ The frontend lives in `apps/web` (Vite + React + TypeScript + Tailwind) and ship
 - **Ask** — a conversation, not a search box. Each turn retrieves the most relevant pages, expands them one hop through the link graph, and answers from that evidence, keeping the thread's context. Follow-ups are rewritten into standalone queries before retrieval, and the rewritten query is shown under the answer. Conversations are saved (`chat/threads/`), listed in the sidebar, resumable at `/ask/<id>`, and can be filed whole into `analyses/` with **save**. Individual answers can be filed too. See [`threads`](/commands/threads).
 - **Sources** — list compiled sources, clip a URL, ingest a file from `raw/`, re-ingest, delete, or start a watcher that auto-ingests dropped files.
 - **Integrity** — dead links, orphans, metadata gaps, unresolved contradictions, citation audit, and agent lint. Its **Maintenance** panel previews and applies the same deterministic pass as `axiom-wiki maintain`: backfill missing summaries, adopt orphans, propose duplicates, and optionally create stubs for dead links.
+- **Revisit** — resurfaces captured pages on a widening schedule, one card at a time: **Again**, **Good**, **Easy** (keys `1`, `2`, `3`), **Snooze** (`S`) and **Pause**, with your own notes and a link to the original (at the noted timestamp for a video). The sidebar shows how many are due, the overview has a **Due for revisit** card, and every page has a **Revisit** control. See [Revisit](/guides/revisit).
 - **Settings** — provider/model, embeddings status, `obsidianCompat`, forensic mode, and semantic-index rebuild. The **Reranker** panel configures the provider (`local`, `llm`, `cohere`, `none`), local model, candidate/top-N limits, and the Cohere key, and can download or test a local model.
 
 Live views listen to `GET /api/v1/events` and refresh when an ingest or agent write lands.
@@ -41,9 +42,10 @@ The UI is a client of the same API, which you can call directly:
 
 | Route | Returns |
 |---|---|
-| `GET /api/v1/overview` | `{ status, recent, inboxCount, scoutPending }` |
+| `GET /api/v1/overview` | `{ status, recent, inboxCount, scoutPending, revisitDue }` |
+| `GET /api/v1/revisit` | `{ today, dueCount, overdueCount, dueTodayCount, upcomingCount, pausedCount, scheduled, dailyLimit, hidden, autoEnroll, due, upcoming, paused }` (optional `limit`). Available in read-only mode; `due` items carry notes, the source link and the interval each rating would give |
 | `GET /api/v1/pages` | `{ pages, total, nextCursor, facets }` (optional `cat`, `tag`, `q`, `sort`, `cursor`, `limit`) |
-| `GET /api/v1/pages/:category/:slug` | `{ id, frontmatter, body, html, backlinks }` |
+| `GET /api/v1/pages/:category/:slug` | `{ id, frontmatter, body, html, backlinks, revisit }` (`revisit` is the page's schedule or `null`) |
 | `GET /api/v1/pages/:category/:slug/links` | `{ id, title, unlinked, related }` |
 | `GET /api/v1/pages/:category/:slug/history` | `{ available, reason?, commits }` |
 | `GET /api/v1/pages/:category/:slug/diff?rev=` | `{ rev, patch }` |
@@ -63,9 +65,11 @@ The UI is a client of the same API, which you can call directly:
 | `POST /api/v1/actions/:action` | action-specific result or `202 { job }` |
 | `DELETE /api/v1/jobs/:id` | cancel a queued/running job |
 
-Actions: `ingest`, `clip`, `import/plan`, `import/run`, `query`, `lint`, `context`, `sources/delete`, `sources/reingest`, `embeddings/reindex`, `analysis/save`, `contradiction/resolve`, `watch/start`, `watch/stop`, `page/save`, `page/rename`, `page/merge`, `page/delete`, `page/restore`, `link/insert`, `capture`, `inbox/promote`, `maintain`, `maintain/apply`, `settings/save`, `rerank/setup`, `rerank/test`, `thread/new`, `thread/ask`, `thread/rename`, `thread/delete`, `thread/save`, `scout/share`, `scout/drain`, `scout/retry`, `scout/remove`, `scout/clear`, `scout/scan`, `preview`. Long-running actions (ingest, clip, imports, query, thread asks, reindex, agent lint, watched files, scout drains) return a job id; poll the job or subscribe to its SSE stream. `preview` renders Markdown and `context` assembles retrieval evidence; both stay available in read-only mode.
+Actions: `ingest`, `clip`, `import/plan`, `import/run`, `query`, `lint`, `context`, `sources/delete`, `sources/reingest`, `embeddings/reindex`, `analysis/save`, `contradiction/resolve`, `watch/start`, `watch/stop`, `page/save`, `page/rename`, `page/merge`, `page/delete`, `page/restore`, `link/insert`, `capture`, `inbox/promote`, `maintain`, `maintain/apply`, `settings/save`, `rerank/setup`, `rerank/test`, `thread/new`, `thread/ask`, `thread/rename`, `thread/delete`, `thread/save`, `scout/share`, `scout/drain`, `scout/retry`, `scout/remove`, `scout/clear`, `scout/scan`, `revisit/rate`, `revisit/snooze`, `revisit/pause`, `revisit/resume`, `revisit/enroll`, `revisit/unenroll`, `preview`. Long-running actions (ingest, clip, imports, query, thread asks, reindex, agent lint, watched files, scout drains) return a job id; poll the job or subscribe to its SSE stream. `preview` renders Markdown and `context` assembles retrieval evidence; both stay available in read-only mode.
 
-`settings/save` persists reranker changes to the active config (write mode). `rerank/setup` downloads and caches a local model as a job. `rerank/test` scores a few pages with the current settings without writing.
+`revisit/rate` takes `{ id, rating }` (`again`, `good` or `easy`), `revisit/snooze` takes `{ id, days }` (1 to 365), `revisit/enroll` takes `{ id, days? }`, and `pause`, `resume` and `unenroll` take `{ id }`. They are write actions, take the compilation lock, and answer `409` when the wiki is busy or the page is not scheduled.
+
+`settings/save` persists reranker changes (`{ rerank }`) or revisit settings (`{ revisit: { autoEnroll?, dailyLimit? } }`) to the active config (write mode). `rerank/setup` downloads and caches a local model as a job. `rerank/test` scores a few pages with the current settings without writing.
 
 `scout/share` takes `{ url?, text?, tags?, note?, title?, capturedAt?, anchor? }` and queues the hand-off (it does not wait for compilation; see [`scout`](/commands/scout#notes-titles-and-timestamps) for the extra fields). A repeat share of an item that is already compiled adds its note to the page on the next drain. `scout/drain` runs the queue as a job. `scout/retry`, `scout/remove`, and `scout/clear` manage items; `scout/scan` picks up files from the drop folder. `--scout` starts the standalone listener inside the serve process on `--scout-port` (default `1719`).
 

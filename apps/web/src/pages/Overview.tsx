@@ -4,7 +4,7 @@ import { api, idFromPath } from '../api'
 import { useAsync, useTitle } from '../hooks'
 import { formatBytes, formatDate, pluralize } from '../format'
 import { PageHeading, ErrorPanel, LoadingPage, EmptyState, Stat, Stats, SectionLabel, Badge } from '../components/ui'
-import { ArrowRightIcon, CheckIcon, AlertIcon, ClockIcon } from '../components/Icons'
+import { ArrowRightIcon, CheckIcon, AlertIcon, ClockIcon, RevisitIcon } from '../components/Icons'
 
 export function Overview() {
   const { data, error, loading, reload } = useAsync((signal) => api.overview(signal), [])
@@ -14,7 +14,7 @@ export function Overview() {
   if (error) return <ErrorPanel message={error} onRetry={reload} />
   if (!data) return null
 
-  const { status, recent } = data
+  const { status, recent, revisitDue } = data
   const categories = Object.entries(status.pagesByCategory).sort((a, b) => b[1] - a[1])
   const maxCount = Math.max(1, ...categories.map(([, count]) => count))
   const health = status.semanticHealth
@@ -42,6 +42,29 @@ export function Overview() {
           hint={status.lastIngest ? 'most recent compilation' : 'nothing ingested yet'}
         />
       </Stats>
+
+      {revisitDue !== undefined && status.totalPages > 0 ? (
+        <Link
+          to="/revisit"
+          className="group mb-7 flex flex-wrap items-center justify-between gap-3 border border-line bg-surface/30 px-4 py-3 hover:border-cyan/50 hover:bg-surface/60"
+          aria-label={revisitDue > 0 ? `${pluralize(revisitDue, 'page')} due for revisit. Start revisiting.` : 'Nothing due for revisit'}
+        >
+          <span className="flex items-center gap-3">
+            <RevisitIcon size={16} className={revisitDue > 0 ? 'text-cyan' : 'text-graphite'} />
+            <span>
+              <span className="block font-display text-sm font-semibold text-ghost">Due for revisit</span>
+              <span className="block font-mono text-[0.68rem] text-graphite">
+                {revisitDue > 0
+                  ? `${pluralize(revisitDue, 'page')} waiting for another look`
+                  : 'Nothing to revisit today'}
+              </span>
+            </span>
+          </span>
+          <span className="inline-flex items-center gap-1 font-mono text-[0.64rem] uppercase tracking-[0.12em] text-graphite group-hover:text-cyan">
+            {revisitDue > 0 ? 'Start' : 'Open'} <ArrowRightIcon size={11} />
+          </span>
+        </Link>
+      ) : null}
 
       {status.totalPages === 0 ? (
         <EmptyState title="This wiki is empty">

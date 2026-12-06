@@ -41,6 +41,17 @@ export function Settings() {
   const [rerankError, setRerankError] = useState<string | null>(null)
   const [hydrated, setHydrated] = useState(false)
   const setup = useJobStream(setupJobId)
+  const [revisitAuto, setRevisitAuto] = useState(true)
+  const [revisitLimit, setRevisitLimit] = useState('10')
+  const [revisitSaving, setRevisitSaving] = useState(false)
+  const [revisitHydrated, setRevisitHydrated] = useState(false)
+
+  useEffect(() => {
+    if (revisitHydrated || !data?.revisit) return
+    setRevisitAuto(data.revisit.autoEnroll)
+    setRevisitLimit(String(data.revisit.dailyLimit))
+    setRevisitHydrated(true)
+  }, [data?.revisit, revisitHydrated])
 
   useEffect(() => {
     if (hydrated || !data?.rerank) return
@@ -94,6 +105,24 @@ export function Settings() {
       setRerankError(err instanceof Error ? err.message : String(err))
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function saveRevisit() {
+    setRevisitSaving(true)
+    setNotice(null)
+    try {
+      const limit = Number.parseInt(revisitLimit, 10)
+      await api.saveRevisitSettings({
+        autoEnroll: revisitAuto,
+        dailyLimit: Number.isFinite(limit) ? limit : undefined,
+      })
+      setNotice('Revisit settings saved.')
+      reload()
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRevisitSaving(false)
     }
   }
 
@@ -434,6 +463,60 @@ export function Settings() {
             </ol>
           </div>
         ) : null}
+      </section>
+
+      <section className="mt-4 border border-line bg-surface/30 p-4" aria-labelledby="revisit-settings-heading">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <SectionLabel>Revisit</SectionLabel>
+            <h2 id="revisit-settings-heading" className="font-display text-sm font-semibold text-ghost">
+              Resurface what you captured
+            </h2>
+            <p className="mt-1 max-w-[72ch] text-[0.8rem] leading-relaxed text-graphite">
+              Pages created from a link you share through Scout, clip, or a URL ingest can come back after a day,
+              then after longer and longer gaps. Nothing here calls a model.
+            </p>
+          </div>
+          <Badge tone={revisitAuto ? 'cyan' : 'default'}>{revisitAuto ? 'auto-enroll on' : 'auto-enroll off'}</Badge>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="flex items-start gap-2 text-[0.8rem] text-graphite">
+            <input
+              type="checkbox"
+              checked={revisitAuto}
+              onChange={(event) => setRevisitAuto(event.target.checked)}
+              disabled={!data.writeMode}
+              className="mt-0.5 accent-cyan"
+            />
+            <span>Schedule captured links automatically</span>
+          </label>
+          <Field label="Cards per day">
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={revisitLimit}
+              onChange={(event) => setRevisitLimit(event.target.value)}
+              disabled={!data.writeMode}
+              className="field"
+            />
+          </Field>
+        </div>
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => void saveRevisit()}
+            disabled={!data.writeMode || revisitSaving}
+            className="border border-cyan/40 bg-cyan/10 px-3 py-1.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-cyan disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {revisitSaving ? 'Saving…' : 'Save'}
+          </button>
+          {!data.writeMode ? (
+            <span className="font-mono text-[0.64rem] text-graphite">
+              Read-only server. Restart with <code className="text-cyan">--allow-write</code> to change this.
+            </span>
+          ) : null}
+        </div>
       </section>
 
       <section className="mt-4 border border-line bg-surface/30 p-4">

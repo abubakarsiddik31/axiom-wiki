@@ -48,7 +48,9 @@ export function Revisit() {
 
   const run = useCallback(
     async (work: () => Promise<unknown>, done: string, counts = false) => {
-      if (busy) return
+      // Also wait while the queue refetches: until it lands, `current` is still
+      // the card that was just handled and a quick second key would act on it again.
+      if (busy || loading) return
       setBusy(true)
       setActionError(null)
       try {
@@ -63,7 +65,7 @@ export function Revisit() {
         setBusy(false)
       }
     },
-    [busy, reload],
+    [busy, loading, reload],
   )
 
   const rate = useCallback(
@@ -169,7 +171,7 @@ export function Revisit() {
               {pluralize(data.dueCount, 'card')} left
             </span>
             {data.hidden > 0 ? (
-              <span title={`Today's limit is ${data.dailyLimit} cards`}>
+              <span title={`The queue shows ${data.dailyLimit} cards at a time`}>
                 {data.hidden} more held back
               </span>
             ) : null}
@@ -357,6 +359,7 @@ export function Revisit() {
                   type="button"
                   onClick={() => void run(() => api.revisitResume(item.id), `${item.title}: resumed.`)}
                   disabled={!writeMode || busy}
+                  aria-label={`Resume ${item.title}`}
                   className="shrink-0 border border-line px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.08em] text-graphite hover:border-cyan hover:text-cyan disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Resume

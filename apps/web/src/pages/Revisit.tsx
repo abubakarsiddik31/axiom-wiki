@@ -48,7 +48,9 @@ export function Revisit() {
 
   const run = useCallback(
     async (work: () => Promise<unknown>, done: string, counts = false) => {
-      if (busy) return
+      // Also wait while the queue refetches: until it lands, `current` is still
+      // the card that was just handled and a quick second key would act on it again.
+      if (busy || loading) return
       setBusy(true)
       setActionError(null)
       try {
@@ -63,7 +65,7 @@ export function Revisit() {
         setBusy(false)
       }
     },
-    [busy, reload],
+    [busy, loading, reload],
   )
 
   const rate = useCallback(

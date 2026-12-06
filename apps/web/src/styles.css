@@ -297,25 +297,29 @@
 /* Form controls                                                      */
 /* ------------------------------------------------------------------ */
 
-.field {
-  width: 100%;
-  background: var(--color-space);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  color: var(--color-ghost);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  padding: 0.5rem 0.65rem;
-}
+/* In the components layer so utilities such as `w-auto`, `pl-8` or `py-1`
+   on a field override these defaults. Unlayered rules always beat layered ones. */
+@layer components {
+  .field {
+    width: 100%;
+    background: var(--color-space);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    color: var(--color-ghost);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.5rem 0.65rem;
+  }
 
-.field::placeholder {
-  color: color-mix(in oklab, var(--color-graphite) 85%, transparent);
-}
+  .field::placeholder {
+    color: color-mix(in oklab, var(--color-graphite) 85%, transparent);
+  }
 
-.field:focus {
-  border-color: var(--color-cyan);
-  outline: none;
-  box-shadow: 0 0 0 1px var(--color-cyan);
+  .field:focus {
+    border-color: var(--color-cyan);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--color-cyan);
+  }
 }
 
 /* ------------------------------------------------------------------ */

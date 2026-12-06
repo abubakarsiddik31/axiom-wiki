@@ -222,28 +222,50 @@ export function isLegacyLocalConfig(): boolean {
   return configPath.includes('/.axiom/')
 }
 
+/**
+ * Why the local config (if any) is unusable, or null when there is none or it
+ * is fine. The text is safe to print: it names the file and the problem, never
+ * a value from it. Do not interpolate a parse error's message here; Node's
+ * JSON errors quote a snippet of the source, and that can be an API key.
+ */
 export function getLocalConfigError(): string | null {
   const configPath = findLocalConfig()
   if (!configPath) return null
 
+  let parsed: unknown
   try {
-    const raw = fs.readFileSync(configPath, 'utf-8')
-    const parsed = JSON.parse(raw)
-    const { provider, model, wikiDir, rawDir } = parsed
-
-    if (!provider || !model || !wikiDir || !rawDir) {
-      return `Local config at ${configPath} is missing required fields (provider, model, wikiDir, rawDir).`
-    }
-    const providerApiKeys = parsed.providerApiKeys as AxiomConfig['providerApiKeys'] | undefined
-    const auth = parsed.auth as AxiomConfig['auth'] | undefined
-    const hasProviderKey = Boolean(resolveProviderCredential(provider, parsed.apiKey as string | undefined, providerApiKeys, auth))
-    if (provider !== 'ollama' && !hasProviderKey) {
-      return `Local config at ${configPath} is missing apiKey for provider '${provider}'.`
-    }
-    return null
+    parsed = JSON.parse(fs.readFileSync(configPath, 'utf-8'))
   } catch (e) {
-    return `Local config at ${configPath} could not be parsed: ${e instanceof Error ? e.message : String(e)}`
+    if (e instanceof SyntaxError) return `Local config at ${configPath} is not valid JSON.`
+    const code = (e as NodeJS.ErrnoException).code
+    return `Local config at ${configPath} could not be read${code ? ` (${code})` : ''}.`
   }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return `Local config at ${configPath} must be a JSON object.`
+  }
+  const config = parsed as LocalConfigFile
+  const { provider, model, wikiDir, rawDir } = config
+
+  if (!provider || !model || !wikiDir || !rawDir) {
+    return `Local config at ${configPath} is missing required fields (provider, model, wikiDir, rawDir).`
+  }
+  const hasProviderKey = Boolean(resolveProviderCredential(provider, config.apiKey, config.providerApiKeys, config.auth))
+  if (provider !== 'ollama' && !hasProviderKey) {
+    return `Local config at ${configPath} is missing apiKey for provider '${provider}'.`
+  }
+  return null
+}
+
+/**
+ * The message for a command that needs a working config and found none. When a
+ * local config file exists but is unusable, say so instead of claiming nothing
+ * is configured.
+ */
+export function missingConfigMessage(): string {
+  const problem = getLocalConfigError()
+  if (problem) return `${problem}\nFix that file, or run: axiom-wiki init`
+  return 'Axiom Wiki is not configured. Run: axiom-wiki init'
 }
 
 export function getConfig(): AxiomConfig | null {

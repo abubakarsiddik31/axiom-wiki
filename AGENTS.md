@@ -29,7 +29,7 @@ npx tsx bin/axiom-wiki.ts <command>   # e.g., status, query, ingest
 Axiom Wiki is an AI-powered CLI wiki tool. The repository is a pnpm workspace: the CLI package lives at the root, the web frontend in `apps/web` (see `pnpm-workspace.yaml`). The system has these main layers:
 
 ### Entry & Routing
-- **`bin/axiom-wiki.ts`** — Commander.js CLI entry point defining the commands (`init`, `ingest`, `import`, `query`, `threads`, `model`, `status`, `graph`, `serve`, `maintain`, `export`, `rerank`, `scout`, `lint`, `watch`, `clip`, `sources`, `review`, `autowiki`, `sync`, `start`, `mcp`, `setup-agent`, `embed`, `auth`). Defaults to the home screen if no command is given.
+- **`bin/axiom-wiki.ts`** — Launcher: runs the Node.js version preflight (`src/node-version.ts`, floor 22.13) and then dynamically imports `bin/cli.ts`, so an unsupported Node gets a plain message before heavy modules load. **`bin/cli.ts`** — Commander.js CLI entry point defining the commands (`init`, `ingest`, `import`, `query`, `threads`, `model`, `status`, `graph`, `serve`, `maintain`, `export`, `rerank`, `scout`, `lint`, `watch`, `clip`, `sources`, `review`, `autowiki`, `sync`, `start`, `mcp`, `setup-agent`, `embed`, `auth`). Defaults to the home screen if no command is given.
 - **`src/cli/index.tsx`** — Maps command types to Ink screen components (exhaustive type-checked dispatch).
 
 ### Web UI Layer (`src/server/` + `apps/web/`)

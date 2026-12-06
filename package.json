@@ -58,7 +58,7 @@
     "url": "https://github.com/abubakarsiddik31/axiom-wiki/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.68",

@@ -25,6 +25,7 @@ import { WikiReadCache } from './cache.js'
 import { JobManager } from './jobs.js'
 import { WatchController } from './watch.js'
 import { ScoutRunner } from '../core/scout-runner.js'
+import { isLoopbackHostHeader } from '../core/host-header.js'
 
 export { parseFrontmatter } from './api.js'
 
@@ -83,14 +84,7 @@ async function handlePage(
   sendHtml(res, 200, renderWikiPage(id, data, body, backlinksFromGraph(graph, id)))
 }
 
-const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
-
-/** True when a Host header names this machine's loopback interface (port ignored). */
-export function isLoopbackHostHeader(host: string | undefined): boolean {
-  if (!host) return false
-  const name = host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.split(':')[0]!
-  return LOOPBACK_HOSTNAMES.has(name.toLowerCase())
-}
+export { isLoopbackHostHeader }
 
 export function createHandler(
   config: AxiomConfig,

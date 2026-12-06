@@ -48,6 +48,10 @@ When both local and global configs exist, the local one wins. Axiom walks up fro
 
 No flags or environment variables needed — it switches automatically based on your working directory.
 
+## When the local config is broken
+
+If `axiom/config.json` exists but cannot be used, commands that need a config stop and say why instead of reporting that nothing is configured. The message names the file and the problem (not valid JSON, not a JSON object, missing `provider`/`model`/`wikiDir`/`rawDir`, or missing API key for the provider) and never prints any value from it, so it is safe to paste into an issue. Fix the file or run `axiom-wiki init` again.
+
 ## Re-configuring
 
 Running `axiom-wiki init` again from a directory with an existing local config shows a warning and lets you reconfigure.

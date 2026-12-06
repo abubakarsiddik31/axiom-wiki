@@ -19,11 +19,11 @@ Mention it as **`@scout`**. Tags in the shared text (`#read-later`) become page 
 Scout separates *capturing* from *compiling*. A phone share should return in milliseconds, not wait for a transcript download and an LLM pass. The queue is an append-only event log at `scout/queue.jsonl`, so:
 
 - a share is durable the moment it returns;
-- a crash mid-drain leaves a visible `running` item, not a lost one;
+- a crash mid-drain leaves a visible `running` item, not a lost one, and the next drain puts it back in the queue (see [Interrupted drains](#interrupted-drains));
 - the same link shared twice is one item;
 - `--status` and the web page replay the log into the current view.
 
-The compilation lock is still respected. If `ingest`/`watch`/`clip` is running, Scout leaves the rest of the queue for the next pass instead of racing it.
+The compilation lock is still respected. If `ingest`/`watch`/`clip` is running, Scout leaves the rest of the queue for the next pass instead of racing it. That includes the case where another process takes the lock just as Scout starts an item: the item goes back to `queued` (it is not counted as a failed attempt), the drain stops, and a status line says the wiki is busy. Nothing is marked `failed` because of a busy wiki.
 
 ## Starting the listener
 
@@ -109,6 +109,17 @@ They are available to the wiki agent (`axiom-wiki query`) and to any MCP client 
 ## Failures
 
 A failed clip or ingest is marked `failed` with the error, never silently dropped. The web page and `--status` show it; **Retry** (or `scout/retry`) puts it back in the queue. The most common causes are a missing transcript, an unreachable URL, and an LLM authentication error — the last one means the source was clipped but not compiled, so fixing the key and retrying does not re-download it.
+
+## Interrupted drains
+
+An item is marked `running` before its work starts. If the process is killed mid-drain, nothing ever marks it finished. The next drain, while it holds the Scout drain lock, requeues every `running` item that started more than 15 minutes ago (or has no start time) and reports `Recovered an interrupted share`. A `running` item that started more recently is left alone. The interrupted attempt still counts toward the item's attempt number.
+
+## Security notes
+
+- **Token.** Every request except `GET /` and `GET /healthz` needs the token. It is checked in constant time.
+- **Host check.** When the listener is bound to a loopback address (the default), it only answers requests whose `Host` header is `127.0.0.1`, `localhost`, or `[::1]` (any port) and returns `403` for anything else. This closes DNS rebinding, where a hostile web page re-points its own domain at `127.0.0.1` to reach a local service. With `--host 0.0.0.0` the check is off, because a phone reaches the listener by its LAN address.
+- **CORS stays open.** Responses carry `Access-Control-Allow-Origin: *`. A bookmarklet or browser extension runs on whatever page you are reading, so there is no fixed origin to allow, and tightening it would break those clients. It is safe because nothing is ambient: no cookies are used, and a page without the token can queue nothing and read nothing but `/healthz`. Native clients (Shortcuts, `curl`) are not subject to CORS at all.
+- **`/healthz`.** Because any page can read it, it returns only `{ ok, name, mention, version, pending }`.
 
 ## Related
 

@@ -39,7 +39,7 @@ Be respectful. Disagreement is fine; rudeness is not. We're all here to build so
 
 ## Development Setup
 
-**Requirements:** Node.js ≥ 18, pnpm
+**Requirements:** Node.js ≥ 22.13, pnpm
 
 ```bash
 git clone https://github.com/abubakarsiddik31/axiom-wiki.git

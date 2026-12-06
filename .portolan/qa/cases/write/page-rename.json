@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "write/page-rename",
+  "title": "Renaming a page rewrites inbound links",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/page/concepts/idempotency",
+    "/page/entities/kafka"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "page/rename has no verified op yet"
+  },
+  "steps": [
+    {
+      "goto": "/page/concepts/idempotency"
+    },
+    {
+      "await": "text",
+      "contains": "Page actions"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "concepts/new-id"
+      },
+      "value": "concepts/idempotent-operations"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "MOVE"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/page/concepts/idempotent-operations$"
+    },
+    {
+      "await": "text",
+      "contains": "Linked from"
+    },
+    {
+      "goto": "/page/entities/kafka"
+    },
+    {
+      "await": "text",
+      "contains": "Apache Kafka"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "link",
+        "name": "concepts/idempotent-operations"
+      }
+    },
+    {
+      "absent": {
+        "role": "link",
+        "name": "concepts/idempotency"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "read/ask",
+  "title": "Ask page renders without submitting a question",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/ask"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/ask"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "Ask"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:02.010Z",
+  "verifyRuns": 3,
+  "verifiedSha": "f8d1b98616e6e99edafb7a2796ad52c75463086de8c627019e69fa34c5e749d6"
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "read/pages-filter",
+  "title": "Category chip filters the list",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/pages"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/pages"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "ENTITIES 10"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "1–10 OF 10"
+    }
+  ],
+  "expect": [
+    {
+      "url": "/pages\\?cat=entities"
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "^Apache Cassandra"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:53.451Z",
+  "verifyRuns": 3,
+  "verifiedSha": "c668412e0985097369f61bcaba5d3fe607726055065f335ca84de67d9e2d97cf"
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "id": "read/integrity",
+  "title": "Integrity shows the seeded dead link and orphan",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [
+    "smoke"
+  ],
+  "touches": [],
+  "routes": [
+    "/integrity"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/integrity"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "Link health & citation proofs"
+      }
+    },
+    {
+      "text": {
+        "contains": "concepts/chain-replication"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "concepts/replication",
+        "ctx": "Dead links"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "concepts/vector-clocks",
+        "ctx": "Orphan pages"
+      }
+    },
+    {
+      "text": {
+        "contains": "entities/jepsen"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:14.552Z",
+  "verifyRuns": 3,
+  "verifiedSha": "3ff960e9bd1e6617634041b36f25d2dac2d168779639fed755d760d31d525bed"
+}

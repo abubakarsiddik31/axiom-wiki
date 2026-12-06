@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "read/overview",
+  "title": "Overview loads with page counts",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [
+    "smoke"
+  ],
+  "touches": [],
+  "routes": [
+    "/"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "Knowledge at a glance"
+      }
+    },
+    {
+      "text": {
+        "contains": "122 pages"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "concepts 14"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "entities 10"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "sources 2"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "inbox 2"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:45:20.610Z",
+  "verifyRuns": 3,
+  "verifiedSha": "21b19e7ee527e7a1a6710856b600ccb88242d19457ff1cb9a35ec1c7375f7d61"
+}

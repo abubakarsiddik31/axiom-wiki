@@ -1,0 +1,1252 @@
+{
+  "schema": 1,
+  "site": "axiom-wiki",
+  "generated_at": "2026-12-06T10:01:47.375Z",
+  "capabilities": [
+    {
+      "id": "ask.button.new_conversation",
+      "page": "ask",
+      "trigger": {
+        "kind": "button",
+        "name": "NEW CONVERSATION"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/thread/new; opt in with: portolan policy allow-write --site axiom-wiki \"NEW CONVERSATION\"",
+      "category": "write",
+      "context": {
+        "page": "Conversation",
+        "control": "NEW CONVERSATION",
+        "section": "complementary \"Conversations\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "ask.button.send_message",
+      "page": "ask",
+      "trigger": {
+        "kind": "button",
+        "name": "Send message"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on ask in this data",
+      "context": {
+        "page": "Conversation",
+        "control": "Send message",
+        "section": "region \"Conversation\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "ask.button.summarize_the_pages_that_nothing_links_to_yet",
+      "page": "ask",
+      "trigger": {
+        "kind": "button",
+        "name": "Summarize the pages that nothing links to yet."
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/thread/ask; opt in with: portolan policy allow-write --site axiom-wiki \"Summarize the pages that nothing links to yet.\"",
+      "category": "write",
+      "context": {
+        "page": "Conversation",
+        "control": "Summarize the pages that nothing links to yet.",
+        "section": "region \"Conversation\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "ask.button.what_have_i_saved_most_recently_and_what_are_the_common_threads",
+      "page": "ask",
+      "trigger": {
+        "kind": "button",
+        "name": "What have I saved most recently, and what are the common threads?"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/thread/ask; opt in with: portolan policy allow-write --site axiom-wiki \"What have I saved most recently, and what are the common threads?\"",
+      "category": "write",
+      "context": {
+        "page": "Conversation",
+        "control": "What have I saved most recently, and what are the common threads?",
+        "section": "region \"Conversation\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "ask.button.where_does_the_wiki_contradict_itself_right_now",
+      "page": "ask",
+      "trigger": {
+        "kind": "button",
+        "name": "Where does the wiki contradict itself right now?"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/thread/ask; opt in with: portolan policy allow-write --site axiom-wiki \"Where does the wiki contradict itself right now?\"",
+      "category": "write",
+      "context": {
+        "page": "Conversation",
+        "control": "Where does the wiki contradict itself right now?",
+        "section": "region \"Conversation\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "graph.button.reset_view",
+      "page": "graph",
+      "trigger": {
+        "kind": "button",
+        "name": "Reset view"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "reset_view",
+      "context": {
+        "page": "Page graph",
+        "control": "Reset view"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "graph.button.zoom_in",
+      "page": "graph",
+      "trigger": {
+        "kind": "button",
+        "name": "Zoom in"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "zoom_in",
+      "context": {
+        "page": "Page graph",
+        "control": "Zoom in"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "graph.button.zoom_out",
+      "page": "graph",
+      "trigger": {
+        "kind": "button",
+        "name": "Zoom out"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "zoom_out",
+      "context": {
+        "page": "Page graph",
+        "control": "Zoom out"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_analyses_consensus_in_practice",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "01 Consensus in Practice Where consensus protocols show up in production systems. 2026-12-06",
+        "target": "page_analyses_consensus_in_practice"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_analyses_consensus_in_practice",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_analyses_cp_vs_ap_databases",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "02 CP vs AP Databases Which side of the CAP trade-off popular stores pick. 2026-12-06",
+        "target": "page_analyses_cp_vs_ap_databases"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_analyses_cp_vs_ap_databases",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_analyses_raft_vs_paxos",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "03 Raft vs Paxos Side-by-side comparison of the two consensus families. 2026-12-06",
+        "target": "page_analyses_raft_vs_paxos"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_analyses_raft_vs_paxos",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_analyses",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "04 Weekly Note 001 Reading log entry number 1. 2026-12-06",
+        "target": "page_analyses"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_analyses",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.ask",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Ask",
+        "target": "ask"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_ask",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.graph",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Graph",
+        "target": "graph"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_graph",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.import",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Import",
+        "target": "import"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_import",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.inbox",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Inbox 2",
+        "target": "inbox"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_inbox",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.integrity",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Integrity",
+        "target": "integrity"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_integrity",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.pages",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Pages",
+        "target": "pages"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_pages",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.scout",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Scout",
+        "target": "scout"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_scout",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.settings",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Settings",
+        "target": "settings"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_settings",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.sources",
+      "page": "home",
+      "trigger": {
+        "kind": "link",
+        "name": "Sources",
+        "target": "sources"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_sources",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "import.button.import",
+      "page": "import",
+      "trigger": {
+        "kind": "button",
+        "name": "IMPORT"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on import in this data",
+      "context": {
+        "page": "Bring a library in",
+        "control": "IMPORT"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "import.button.preview_plan",
+      "page": "import",
+      "trigger": {
+        "kind": "button",
+        "name": "PREVIEW PLAN"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on import in this data",
+      "context": {
+        "page": "Bring a library in",
+        "control": "PREVIEW PLAN"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_inbox_ask_about_hybrid_logical_clocks",
+      "page": "inbox",
+      "trigger": {
+        "kind": "link",
+        "name": "Ask about hybrid logical clocks",
+        "target": "page_inbox_ask_about_hybrid_logical_clocks"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_inbox_ask_about_hybrid_logical_clocks",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "inbox.button.capture",
+      "page": "inbox",
+      "trigger": {
+        "kind": "button",
+        "name": "CAPTURE"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on inbox in this data",
+      "context": {
+        "page": "Capture now, file later",
+        "control": "CAPTURE",
+        "section": "region \"New note\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "inbox.button.discard",
+      "page": "inbox",
+      "trigger": {
+        "kind": "button",
+        "name": "DISCARD"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "discard",
+      "context": {
+        "page": "Capture now, file later",
+        "control": "DISCARD"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "inbox.button.merge",
+      "page": "inbox",
+      "trigger": {
+        "kind": "button",
+        "name": "MERGE"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on inbox in this data",
+      "context": {
+        "page": "Capture now, file later",
+        "control": "MERGE"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "inbox.button.promote",
+      "page": "inbox",
+      "trigger": {
+        "kind": "button",
+        "name": "PROMOTE"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/inbox/promote; opt in with: portolan policy allow-write --site axiom-wiki \"PROMOTE\"",
+      "category": "write",
+      "context": {
+        "page": "Capture now, file later",
+        "control": "PROMOTE"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_inbox_read_the_calvin_paper",
+      "page": "inbox",
+      "trigger": {
+        "kind": "link",
+        "name": "Read the Calvin paper",
+        "target": "page_inbox_read_the_calvin_paper"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_inbox_read_the_calvin_paper",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "integrity.button.agent_lint",
+      "page": "integrity",
+      "trigger": {
+        "kind": "button",
+        "name": "AGENT LINT"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/lint; opt in with: portolan policy allow-write --site axiom-wiki \"AGENT LINT\"",
+      "category": "write",
+      "context": {
+        "page": "Link health & citation proofs",
+        "control": "AGENT LINT",
+        "section": "region \"Verify every footnote locator\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "integrity.button.apply_safe_fixes",
+      "page": "integrity",
+      "trigger": {
+        "kind": "button",
+        "name": "APPLY SAFE FIXES"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/maintain/apply; opt in with: portolan policy allow-write --site axiom-wiki \"APPLY SAFE FIXES\"",
+      "category": "write",
+      "context": {
+        "page": "Link health & citation proofs",
+        "control": "APPLY SAFE FIXES",
+        "section": "region \"Mechanical chores, deterministic fixes\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_replication",
+      "page": "integrity",
+      "trigger": {
+        "kind": "link",
+        "name": "concepts/replication",
+        "target": "page_concepts_replication"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_replication",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_vector_clocks",
+      "page": "integrity",
+      "trigger": {
+        "kind": "link",
+        "name": "concepts/vector-clocks",
+        "target": "page_concepts_vector_clocks"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_vector_clocks",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_entities_jepsen",
+      "page": "integrity",
+      "trigger": {
+        "kind": "link",
+        "name": "entities/jepsen",
+        "target": "page_entities_jepsen"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_entities_jepsen",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "integrity.button.preview_fixes",
+      "page": "integrity",
+      "trigger": {
+        "kind": "button",
+        "name": "PREVIEW FIXES"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/maintain; opt in with: portolan policy allow-write --site axiom-wiki \"PREVIEW FIXES\"",
+      "category": "write",
+      "context": {
+        "page": "Link health & citation proofs",
+        "control": "PREVIEW FIXES",
+        "section": "region \"Mechanical chores, deterministic fixes\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "integrity.button.run_audit",
+      "page": "integrity",
+      "trigger": {
+        "kind": "button",
+        "name": "RUN AUDIT"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/lint; opt in with: portolan policy allow-write --site axiom-wiki \"RUN AUDIT\"",
+      "category": "write",
+      "context": {
+        "page": "Link health & citation proofs",
+        "control": "RUN AUDIT",
+        "section": "region \"Verify every footnote locator\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.all_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "ALL {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "all_122",
+      "sample": "ALL 122",
+      "context": {
+        "page": "All pages",
+        "control": "ALL 122"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.analyses_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "ANALYSES {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "analyses_94",
+      "sample": "ANALYSES 94",
+      "context": {
+        "page": "All pages",
+        "control": "ANALYSES 94"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.api_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "api {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "api_1",
+      "sample": "api 1",
+      "context": {
+        "page": "All pages",
+        "control": "api 1"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.home",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Axiom Wiki home",
+        "target": "home"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_home",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_cap_theorem",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "CAP Theorem During a network partition a system must choose between consistency and availability. distributed database concepts 2026-12-06",
+        "target": "page_concepts_cap_theorem"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_cap_theorem",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.comparison_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "comparison {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "comparison_3",
+      "sample": "comparison 3",
+      "context": {
+        "page": "All pages",
+        "control": "comparison 3"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.concepts_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "CONCEPTS {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "concepts_14",
+      "sample": "CONCEPTS 14",
+      "context": {
+        "page": "All pages",
+        "control": "CONCEPTS 14"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.consensus_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "consensus {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "consensus_10",
+      "sample": "consensus 10",
+      "context": {
+        "page": "All pages",
+        "control": "consensus 10"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_consistency_models",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Consistency Models The guarantees a distributed store makes about what reads can observe. distributed database concepts 2026-12-06",
+        "target": "page_concepts_consistency_models"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_consistency_models",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.database_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "database {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "database_13",
+      "sample": "database 13",
+      "context": {
+        "page": "All pages",
+        "control": "database 13"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.distributed_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "distributed {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "distributed_16",
+      "sample": "distributed 16",
+      "context": {
+        "page": "All pages",
+        "control": "distributed 16"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.entities_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "ENTITIES {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "entities_10",
+      "sample": "ENTITIES 10",
+      "context": {
+        "page": "All pages",
+        "control": "ENTITIES 10"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_eventual_consistency",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Eventual Consistency If no new writes arrive, all replicas converge to the same value. distributed database concepts 2026-12-06",
+        "target": "page_concepts_eventual_consistency"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_eventual_consistency",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_gossip_protocol",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Gossip Protocol Nodes periodically exchange state with random peers until everyone agrees. distributed concepts 2026-12-06",
+        "target": "page_concepts_gossip_protocol"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_gossip_protocol",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_idempotency",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Idempotency An operation that can be applied many times with the same effect as once. distributed api concepts 2026-12-06",
+        "target": "page_concepts_idempotency"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_idempotency",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.inbox_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "INBOX {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "inbox_2",
+      "sample": "INBOX 2",
+      "context": {
+        "page": "All pages",
+        "control": "INBOX 2"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_concepts_leader_election",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Leader Election How a cluster picks the single node that coordinates writes. distributed consensus concepts 2026-12-06",
+        "target": "page_concepts_leader_election"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_concepts_leader_election",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.new",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "NEW PAGE",
+        "target": "new"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_new",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.next",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "NEXT"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "next",
+      "context": {
+        "page": "All pages",
+        "control": "NEXT"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.paper_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "paper {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "paper_2",
+      "sample": "paper 2",
+      "context": {
+        "page": "All pages",
+        "control": "paper 2"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.person_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "person {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "person_3",
+      "sample": "person 3",
+      "context": {
+        "page": "All pages",
+        "control": "person 3"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.prev",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "PREV"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on pages in this data",
+      "context": {
+        "page": "All pages",
+        "control": "PREV"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.sources_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "SOURCES {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "sources_2",
+      "sample": "SOURCES 2",
+      "context": {
+        "page": "All pages",
+        "control": "SOURCES 2"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.storage_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "storage {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "storage_6",
+      "sample": "storage 6",
+      "context": {
+        "page": "All pages",
+        "control": "storage 6"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.streaming_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "streaming {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "streaming_1",
+      "sample": "streaming 1",
+      "context": {
+        "page": "All pages",
+        "control": "streaming 1"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.todo_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "todo {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "todo_1",
+      "sample": "todo 1",
+      "context": {
+        "page": "All pages",
+        "control": "todo 1"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "pages.button.weekly_count",
+      "page": "pages",
+      "trigger": {
+        "kind": "button",
+        "name": "weekly {count}"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "weekly_91",
+      "sample": "weekly 91",
+      "context": {
+        "page": "All pages",
+        "control": "weekly 91"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "link.page_analyses_weekly_notes_index",
+      "page": "pages",
+      "trigger": {
+        "kind": "link",
+        "name": "Weekly Notes Index Hub page linking every weekly reading-log note. weekly analyses 2026-12-06",
+        "target": "page_analyses_weekly_notes_index"
+      },
+      "status": "mapped",
+      "source": "live",
+      "op": "open_page_analyses_weekly_notes_index",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "last_verified": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "scout.button.clear_finished",
+      "page": "scout",
+      "trigger": {
+        "kind": "button",
+        "name": "CLEAR FINISHED"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/scout/clear; opt in with: portolan policy allow-write --site axiom-wiki \"CLEAR FINISHED\"",
+      "category": "write",
+      "context": {
+        "page": "Hand it a link",
+        "control": "CLEAR FINISHED",
+        "section": "region \"Hand-offs, in order\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "scout.button.drain_now",
+      "page": "scout",
+      "trigger": {
+        "kind": "button",
+        "name": "DRAIN NOW"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on scout in this data",
+      "context": {
+        "page": "Hand it a link",
+        "control": "DRAIN NOW",
+        "section": "region \"Hand-offs, in order\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "scout.button.send_to_scout",
+      "page": "scout",
+      "trigger": {
+        "kind": "button",
+        "name": "SEND TO SCOUT"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on scout in this data",
+      "context": {
+        "page": "Hand it a link",
+        "control": "SEND TO SCOUT",
+        "section": "region \"Paste a link, a thread, or a note\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "settings.button.download_prepare_model",
+      "page": "settings",
+      "trigger": {
+        "kind": "button",
+        "name": "DOWNLOAD / PREPARE MODEL"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/rerank/setup; opt in with: portolan policy allow-write --site axiom-wiki \"DOWNLOAD / PREPARE MODEL\"",
+      "category": "write",
+      "context": {
+        "page": "Runtime configuration",
+        "control": "DOWNLOAD / PREPARE MODEL",
+        "section": "region \"Precision pass before the evidence block\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "settings.button.rebuild_semantic_index",
+      "page": "settings",
+      "trigger": {
+        "kind": "button",
+        "name": "REBUILD SEMANTIC INDEX"
+      },
+      "status": "unavailable",
+      "source": "live",
+      "precondition": "disabled on settings in this data",
+      "context": {
+        "page": "Runtime configuration",
+        "control": "REBUILD SEMANTIC INDEX"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "settings.button.save_reranker",
+      "page": "settings",
+      "trigger": {
+        "kind": "button",
+        "name": "SAVE RERANKER"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/settings/save; opt in with: portolan policy allow-write --site axiom-wiki \"SAVE RERANKER\"",
+      "category": "write",
+      "context": {
+        "page": "Runtime configuration",
+        "control": "SAVE RERANKER",
+        "section": "region \"Precision pass before the evidence block\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "settings.button.test_reranker",
+      "page": "settings",
+      "trigger": {
+        "kind": "button",
+        "name": "TEST RERANKER"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/rerank/test; opt in with: portolan policy allow-write --site axiom-wiki \"TEST RERANKER\"",
+      "category": "write",
+      "context": {
+        "page": "Runtime configuration",
+        "control": "TEST RERANKER",
+        "section": "region \"Precision pass before the evidence block\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.form.clip",
+      "page": "sources",
+      "trigger": {
+        "kind": "form",
+        "name": "CLIP"
+      },
+      "status": "stale",
+      "source": "live",
+      "reason": "clip is a write; verify it explicitly with --verify-writes",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "stale_since": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.button.delete",
+      "page": "sources",
+      "trigger": {
+        "kind": "button",
+        "name": "DELETE"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "destructive: removes data; record it manually if it is safe",
+      "category": "destructive",
+      "context": {
+        "page": "Raw material & compilation",
+        "control": "DELETE"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.form.ingest",
+      "page": "sources",
+      "trigger": {
+        "kind": "form",
+        "name": "INGEST"
+      },
+      "status": "stale",
+      "source": "live",
+      "reason": "ingest is a write; verify it explicitly with --verify-writes",
+      "last_seen": "2026-12-06T10:01:47.371Z",
+      "stale_since": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.button.ingest_all_new",
+      "page": "sources",
+      "trigger": {
+        "kind": "button",
+        "name": "INGEST ALL NEW"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/ingest; opt in with: portolan policy allow-write --site axiom-wiki \"INGEST ALL NEW\"",
+      "category": "write",
+      "context": {
+        "page": "Raw material & compilation",
+        "control": "INGEST ALL NEW",
+        "section": "region \"Pick a file or scan everything new\""
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.button.re_ingest",
+      "page": "sources",
+      "trigger": {
+        "kind": "button",
+        "name": "RE-INGEST"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/ingest; opt in with: portolan policy allow-write --site axiom-wiki \"RE-INGEST\"",
+      "category": "write",
+      "context": {
+        "page": "Raw material & compilation",
+        "control": "RE-INGEST"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    },
+    {
+      "id": "sources.button.watch_raw",
+      "page": "sources",
+      "trigger": {
+        "kind": "button",
+        "name": "WATCH RAW/"
+      },
+      "status": "excluded",
+      "source": "live",
+      "reason": "sends POST /api/v1/actions/watch/start; opt in with: portolan policy allow-write --site axiom-wiki \"WATCH RAW/\"",
+      "category": "write",
+      "context": {
+        "page": "Raw material & compilation",
+        "control": "WATCH RAW/"
+      },
+      "last_seen": "2026-12-06T10:01:47.371Z"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "read/sources",
+  "title": "Sources lists the seeded compiled sources",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/sources"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/sources"
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "Raw material & compilation"
+      }
+    },
+    {
+      "text": {
+        "contains": "2 SOURCES"
+      }
+    },
+    {
+      "text": {
+        "contains": "raft-paper.md"
+      }
+    },
+    {
+      "text": {
+        "contains": "dynamo-paper.md"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:46:32.915Z",
+  "verifyRuns": 3,
+  "verifiedSha": "327fed5f71c05189681b7a52919ddc4fc95fff183c730568daeb7c7ba66b31b5"
+}

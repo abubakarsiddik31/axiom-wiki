@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "write",
+  "title": "Mutating flows against the throwaway wiki (runs last)",
+  "include": {
+    "globs": [
+      "write/*"
+    ]
+  },
+  "continue_on_failure": true
+}

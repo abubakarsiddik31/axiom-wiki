@@ -1,0 +1,3250 @@
+{
+  "schema": 1,
+  "site": "axiom-wiki",
+  "origins": [
+    "http://127.0.0.1:17170"
+  ],
+  "created_at": "2026-12-06T10:01:13.169Z",
+  "sources": [
+    "dom",
+    "traces"
+  ],
+  "states": [
+    {
+      "id": "home",
+      "url": "/",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Knowledge at a glance"
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "url": "/pages",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "All pages"
+        }
+      ]
+    },
+    {
+      "id": "inbox",
+      "url": "/inbox",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Capture now, file later"
+        }
+      ]
+    },
+    {
+      "id": "scout",
+      "url": "/scout",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Hand it a link"
+        }
+      ]
+    },
+    {
+      "id": "ask",
+      "url": "/ask",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Conversation"
+        }
+      ]
+    },
+    {
+      "id": "sources",
+      "url": "/sources",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Raw material & compilation"
+        }
+      ]
+    },
+    {
+      "id": "import",
+      "url": "/import",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Bring a library in"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "url": "/graph",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Page graph"
+        }
+      ]
+    },
+    {
+      "id": "integrity",
+      "url": "/integrity",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Link health & citation proofs"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "url": "/settings",
+      "marks": [
+        {
+          "role": "heading",
+          "name": "Runtime configuration"
+        }
+      ]
+    },
+    {
+      "id": "page_analyses_consensus_in_practice",
+      "url": "/page/analyses/consensus-in-practice",
+      "marks": []
+    },
+    {
+      "id": "page_analyses_cp_vs_ap_databases",
+      "url": "/page/analyses/cp-vs-ap-databases",
+      "marks": []
+    },
+    {
+      "id": "page_analyses_raft_vs_paxos",
+      "url": "/page/analyses/raft-vs-paxos",
+      "marks": []
+    },
+    {
+      "id": "page_analyses",
+      "url": "/page/analyses/:id",
+      "marks": []
+    },
+    {
+      "id": "new",
+      "url": "/new",
+      "marks": []
+    },
+    {
+      "id": "page_analyses_weekly_notes_index",
+      "url": "/page/analyses/weekly-notes-index",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_cap_theorem",
+      "url": "/page/concepts/cap-theorem",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_consistency_models",
+      "url": "/page/concepts/consistency-models",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_eventual_consistency",
+      "url": "/page/concepts/eventual-consistency",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_gossip_protocol",
+      "url": "/page/concepts/gossip-protocol",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_idempotency",
+      "url": "/page/concepts/idempotency",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_leader_election",
+      "url": "/page/concepts/leader-election",
+      "marks": []
+    },
+    {
+      "id": "page_inbox_ask_about_hybrid_logical_clocks",
+      "url": "/page/inbox/ask-about-hybrid-logical-clocks",
+      "marks": []
+    },
+    {
+      "id": "page_inbox_read_the_calvin_paper",
+      "url": "/page/inbox/read-the-calvin-paper",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_replication",
+      "url": "/page/concepts/replication",
+      "marks": []
+    },
+    {
+      "id": "page_concepts_vector_clocks",
+      "url": "/page/concepts/vector-clocks",
+      "marks": []
+    },
+    {
+      "id": "page_entities_jepsen",
+      "url": "/page/entities/jepsen",
+      "marks": []
+    },
+    {
+      "id": "root",
+      "marks": []
+    }
+  ],
+  "proposals": [
+    {
+      "op": {
+        "name": "open_pages",
+        "version": 1,
+        "summary": "Open Pages.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Pages"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/pages",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Pages\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Pages",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_inbox",
+        "version": 1,
+        "summary": "Open Inbox 2.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Inbox 2"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "inbox"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/inbox",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Inbox 2\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Inbox 2",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_scout",
+        "version": 1,
+        "summary": "Open Scout.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Scout"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "scout"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/scout",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Scout\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Scout",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_ask",
+        "version": 1,
+        "summary": "Open Ask.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Ask"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "ask"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/ask",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Ask\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Ask",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_sources",
+        "version": 1,
+        "summary": "Open Sources.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Sources"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "sources"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/sources",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Sources\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Sources",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_import",
+        "version": 1,
+        "summary": "Open Import.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Import"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "import"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/import",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Import\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Import",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_graph",
+        "version": 1,
+        "summary": "Open Graph.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Graph"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "graph"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/graph",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Graph\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Graph",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_integrity",
+        "version": 1,
+        "summary": "Open Integrity.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Integrity"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "integrity"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/integrity",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Integrity\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Integrity",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_settings",
+        "version": 1,
+        "summary": "Open Settings.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "Settings"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "settings"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/settings",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Settings\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Settings",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_analyses_consensus_in_practice",
+        "version": 1,
+        "summary": "Open 01 Consensus in Practice Where consensus protocols show up in production systems. 2026-12-06.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "01 Consensus in Practice Where consensus protocols show up in production systems. 2026-12-06",
+          "section": "region \"Recently updated\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "page_analyses_consensus_in_practice"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/analyses/consensus-in-practice",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"01 Consensus in Practice Where consensus protocols show up in production systems. 2026-12-06\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "01 Consensus in Practice Where consensus protocols show up in production systems. 2026-12-06",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_analyses_cp_vs_ap_databases",
+        "version": 1,
+        "summary": "Open 02 CP vs AP Databases Which side of the CAP trade-off popular stores pick. 2026-12-06.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "02 CP vs AP Databases Which side of the CAP trade-off popular stores pick. 2026-12-06",
+          "section": "region \"Recently updated\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "page_analyses_cp_vs_ap_databases"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/analyses/cp-vs-ap-databases",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"02 CP vs AP Databases Which side of the CAP trade-off popular stores pick. 2026-12-06\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "02 CP vs AP Databases Which side of the CAP trade-off popular stores pick. 2026-12-06",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_analyses_raft_vs_paxos",
+        "version": 1,
+        "summary": "Open 03 Raft vs Paxos Side-by-side comparison of the two consensus families. 2026-12-06.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "03 Raft vs Paxos Side-by-side comparison of the two consensus families. 2026-12-06",
+          "section": "region \"Recently updated\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "page_analyses_raft_vs_paxos"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/analyses/raft-vs-paxos",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"03 Raft vs Paxos Side-by-side comparison of the two consensus families. 2026-12-06\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "03 Raft vs Paxos Side-by-side comparison of the two consensus families. 2026-12-06",
+        "page": "home"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_analyses",
+        "version": 1,
+        "summary": "Open 04 Weekly Note 001 Reading log entry number 1. 2026-12-06.",
+        "context": {
+          "page": "Knowledge at a glance",
+          "control": "04 Weekly Note 001 Reading log entry number 1. 2026-12-06",
+          "section": "region \"Recently updated\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "home"
+        ],
+        "to": [
+          "page_analyses"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/analyses/{id}",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"04 Weekly Note 001 Reading log entry number 1. 2026-12-06\" on /",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "04 Weekly Note 001 Reading log entry number 1. 2026-12-06",
+        "page": "home"
+      },
+      "sample_params": [
+        {
+          "id": "weekly-note-001"
+        }
+      ]
+    },
+    {
+      "op": {
+        "name": "open_home",
+        "version": 1,
+        "summary": "Open Axiom Wiki home.",
+        "context": {
+          "page": "All pages",
+          "control": "Axiom Wiki home"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "home"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Axiom Wiki home\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Axiom Wiki home",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_new",
+        "version": 1,
+        "summary": "Open NEW PAGE.",
+        "context": {
+          "page": "All pages",
+          "control": "NEW PAGE"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "new"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/new",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"NEW PAGE\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "NEW PAGE",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_analyses_weekly_notes_index",
+        "version": 1,
+        "summary": "Open Weekly Notes Index Hub page linking every weekly reading-log note. weekly analyses 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Weekly Notes Index Hub page linking every weekly reading-log note. weekly analyses 2026-12-06"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_analyses_weekly_notes_index"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/analyses/weekly-notes-index",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Weekly Notes Index Hub page linking every weekly reading-log note. weekly analyses 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Weekly Notes Index Hub page linking every weekly reading-log note. weekly analyses 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_cap_theorem",
+        "version": 1,
+        "summary": "Open CAP Theorem During a network partition a system must choose between consistency and availability. distributed database concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "CAP Theorem During a network partition a system must choose between consistency and availability. distributed databas..."
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_cap_theorem"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/cap-theorem",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"CAP Theorem During a network partition a system must choose between consistency and availability. distributed database concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "CAP Theorem During a network partition a system must choose between consistency and availability. distributed database concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_consistency_models",
+        "version": 1,
+        "summary": "Open Consistency Models The guarantees a distributed store makes about what reads can observe. distributed database concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Consistency Models The guarantees a distributed store makes about what reads can observe. distributed database concep..."
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_consistency_models"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/consistency-models",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Consistency Models The guarantees a distributed store makes about what reads can observe. distributed database concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Consistency Models The guarantees a distributed store makes about what reads can observe. distributed database concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_eventual_consistency",
+        "version": 1,
+        "summary": "Open Eventual Consistency If no new writes arrive, all replicas converge to the same value. distributed database concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Eventual Consistency If no new writes arrive, all replicas converge to the same value. distributed database concepts ..."
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_eventual_consistency"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/eventual-consistency",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Eventual Consistency If no new writes arrive, all replicas converge to the same value. distributed database concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Eventual Consistency If no new writes arrive, all replicas converge to the same value. distributed database concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_gossip_protocol",
+        "version": 1,
+        "summary": "Open Gossip Protocol Nodes periodically exchange state with random peers until everyone agrees. distributed concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Gossip Protocol Nodes periodically exchange state with random peers until everyone agrees. distributed concepts 2026-..."
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_gossip_protocol"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/gossip-protocol",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Gossip Protocol Nodes periodically exchange state with random peers until everyone agrees. distributed concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Gossip Protocol Nodes periodically exchange state with random peers until everyone agrees. distributed concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_idempotency",
+        "version": 1,
+        "summary": "Open Idempotency An operation that can be applied many times with the same effect as once. distributed api concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Idempotency An operation that can be applied many times with the same effect as once. distributed api concepts 2026-1..."
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_idempotency"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/idempotency",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Idempotency An operation that can be applied many times with the same effect as once. distributed api concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Idempotency An operation that can be applied many times with the same effect as once. distributed api concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_leader_election",
+        "version": 1,
+        "summary": "Open Leader Election How a cluster picks the single node that coordinates writes. distributed consensus concepts 2026-12-06.",
+        "context": {
+          "page": "All pages",
+          "control": "Leader Election How a cluster picks the single node that coordinates writes. distributed consensus concepts 2026-12-06"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "page_concepts_leader_election"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/leader-election",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Leader Election How a cluster picks the single node that coordinates writes. distributed consensus concepts 2026-12-06\" on /pages",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Leader Election How a cluster picks the single node that coordinates writes. distributed consensus concepts 2026-12-06",
+        "page": "pages"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_inbox_ask_about_hybrid_logical_clocks",
+        "version": 1,
+        "summary": "Open Ask about hybrid logical clocks.",
+        "context": {
+          "page": "Capture now, file later",
+          "control": "Ask about hybrid logical clocks"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "inbox"
+        ],
+        "to": [
+          "page_inbox_ask_about_hybrid_logical_clocks"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/inbox/ask-about-hybrid-logical-clocks",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Ask about hybrid logical clocks\" on /inbox",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Ask about hybrid logical clocks",
+        "page": "inbox"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_inbox_read_the_calvin_paper",
+        "version": 1,
+        "summary": "Open Read the Calvin paper.",
+        "context": {
+          "page": "Capture now, file later",
+          "control": "Read the Calvin paper"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "inbox"
+        ],
+        "to": [
+          "page_inbox_read_the_calvin_paper"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/inbox/read-the-calvin-paper",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"Read the Calvin paper\" on /inbox",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "Read the Calvin paper",
+        "page": "inbox"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "clip",
+        "version": 1,
+        "summary": "Submit the \"unnamed\" form.",
+        "context": {
+          "page": "Raw material & compilation",
+          "control": "CLIP",
+          "section": "form \"unnamed\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "https_example_com_article": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "https_example_com_article"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "sources"
+        ],
+        "to": [
+          "sources"
+        ],
+        "post": [],
+        "effect": "write",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "fill",
+                "target": {
+                  "role": "textbox",
+                  "name": "https://example.com/article",
+                  "ordinal": 0
+                },
+                "value": "{https_example_com_article}"
+              },
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "CLIP",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "degraded"
+      },
+      "source": "dom",
+      "provenance": "form \"unnamed\" on /sources",
+      "confidence": "medium",
+      "trigger": {
+        "kind": "form",
+        "name": "CLIP",
+        "page": "sources"
+      },
+      "notes": [
+        "A form submit is a write. Record one run to verify it; lift it to http only with an outcome check."
+      ]
+    },
+    {
+      "op": {
+        "name": "ingest",
+        "version": 1,
+        "summary": "Submit the \"unnamed\" form.",
+        "context": {
+          "page": "Raw material & compilation",
+          "control": "INGEST",
+          "section": "form \"unnamed\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {
+            "combobox_0": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "combobox_0"
+          ],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "sources"
+        ],
+        "to": [
+          "sources"
+        ],
+        "post": [],
+        "effect": "write",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "select",
+                "target": {
+                  "role": "combobox",
+                  "ordinal": 0
+                },
+                "value": "{combobox_0}"
+              },
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "INGEST",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "degraded"
+      },
+      "source": "dom",
+      "provenance": "form \"unnamed\" on /sources",
+      "confidence": "medium",
+      "trigger": {
+        "kind": "form",
+        "name": "INGEST",
+        "page": "sources"
+      },
+      "notes": [
+        "A form submit is a write. Record one run to verify it; lift it to http only with an outcome check."
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_replication",
+        "version": 1,
+        "summary": "Open concepts/replication.",
+        "context": {
+          "page": "Link health & citation proofs",
+          "control": "concepts/replication",
+          "section": "region \"Dead links\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "integrity"
+        ],
+        "to": [
+          "page_concepts_replication"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/replication",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"concepts/replication\" on /integrity",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "concepts/replication",
+        "page": "integrity"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_concepts_vector_clocks",
+        "version": 1,
+        "summary": "Open concepts/vector-clocks.",
+        "context": {
+          "page": "Link health & citation proofs",
+          "control": "concepts/vector-clocks",
+          "section": "region \"Orphan pages\""
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "integrity"
+        ],
+        "to": [
+          "page_concepts_vector_clocks"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/concepts/vector-clocks",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"concepts/vector-clocks\" on /integrity",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "concepts/vector-clocks",
+        "page": "integrity"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "open_page_entities_jepsen",
+        "version": 1,
+        "summary": "Open entities/jepsen.",
+        "context": {
+          "page": "Link health & citation proofs",
+          "control": "entities/jepsen"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object"
+        },
+        "from": [
+          "integrity"
+        ],
+        "to": [
+          "page_entities_jepsen"
+        ],
+        "post": [],
+        "effect": "read",
+        "impls": [
+          {
+            "tier": "url",
+            "route": "/page/entities/jepsen",
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ],
+        "status": "verified"
+      },
+      "source": "dom",
+      "provenance": "link \"entities/jepsen\" on /integrity",
+      "confidence": "high",
+      "trigger": {
+        "kind": "link",
+        "name": "entities/jepsen",
+        "page": "integrity"
+      },
+      "sample_params": [
+        {}
+      ]
+    },
+    {
+      "op": {
+        "name": "reset_view",
+        "version": 1,
+        "summary": "Click Reset view on graph",
+        "context": {
+          "intent": "Click Reset view on graph",
+          "page": "Page graph",
+          "control": "Reset view"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "graph"
+        ],
+        "to": [
+          "graph"
+        ],
+        "post": [],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "Reset view",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "graph.button.reset_view",
+      "source": "traces",
+      "provenance": "4715c8a9-cf4e-4958-8451-ab781b34d7eb",
+      "confidence": "medium"
+    },
+    {
+      "op": {
+        "name": "zoom_in",
+        "version": 1,
+        "summary": "Click Zoom in on graph",
+        "context": {
+          "intent": "Click Zoom in on graph",
+          "page": "Page graph",
+          "control": "Zoom in"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "graph"
+        ],
+        "to": [
+          "graph"
+        ],
+        "post": [],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "Zoom in",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "graph.button.zoom_in",
+      "source": "traces",
+      "provenance": "03a17af9-6201-4d4f-a248-35b927b58de3",
+      "confidence": "medium"
+    },
+    {
+      "op": {
+        "name": "zoom_out",
+        "version": 1,
+        "summary": "Click Zoom out on graph",
+        "context": {
+          "intent": "Click Zoom out on graph",
+          "page": "Page graph",
+          "control": "Zoom out"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "graph"
+        ],
+        "to": [
+          "graph"
+        ],
+        "post": [],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "Zoom out",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "graph.button.zoom_out",
+      "source": "traces",
+      "provenance": "1cd78fa9-b3df-48bf-aed8-8ddbb699a607",
+      "confidence": "medium"
+    },
+    {
+      "op": {
+        "name": "discard",
+        "version": 1,
+        "summary": "Click DISCARD on inbox",
+        "context": {
+          "intent": "Click DISCARD on inbox",
+          "page": "Capture now, file later",
+          "control": "DISCARD"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "inbox"
+        ],
+        "to": [
+          "inbox"
+        ],
+        "post": [],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "DISCARD",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "inbox.button.discard",
+      "source": "traces",
+      "provenance": "91ca47bb-39ad-49f4-82d6-bba8672c5924",
+      "confidence": "medium"
+    },
+    {
+      "op": {
+        "name": "all_122",
+        "version": 1,
+        "summary": "Click ALL {count} on pages",
+        "context": {
+          "intent": "Click ALL {count} on pages",
+          "page": "All pages",
+          "control": "ALL 122",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^ALL \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.all_count",
+      "source": "traces",
+      "provenance": "a460b3b0-25e7-44d5-8310-df95adb779aa",
+      "confidence": "medium"
+    },
+    {
+      "op": {
+        "name": "analyses_94",
+        "version": 1,
+        "summary": "Click ANALYSES {count} on pages",
+        "context": {
+          "intent": "Click ANALYSES {count} on pages",
+          "page": "All pages",
+          "control": "ANALYSES 94",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cat=analyses(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^ANALYSES \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.analyses_count",
+      "source": "traces",
+      "provenance": "6a0151f9-ec39-4e7f-af70-0446615a6e09",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cat=analyses(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "api_1",
+        "version": 1,
+        "summary": "Click api {count} on pages",
+        "context": {
+          "intent": "Click api {count} on pages",
+          "page": "All pages",
+          "control": "api 1",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=api(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^api \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.api_count",
+      "source": "traces",
+      "provenance": "bcd5e55b-3c25-4b49-952f-6c9b2124f588",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=api(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "comparison_3",
+        "version": 1,
+        "summary": "Click comparison {count} on pages",
+        "context": {
+          "intent": "Click comparison {count} on pages",
+          "page": "All pages",
+          "control": "comparison 3",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=comparison(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^comparison \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.comparison_count",
+      "source": "traces",
+      "provenance": "1e87c820-c529-4dcd-b769-9c56af028cbe",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=comparison(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "concepts_14",
+        "version": 1,
+        "summary": "Click CONCEPTS {count} on pages",
+        "context": {
+          "intent": "Click CONCEPTS {count} on pages",
+          "page": "All pages",
+          "control": "CONCEPTS 14",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cat=concepts(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^CONCEPTS \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.concepts_count",
+      "source": "traces",
+      "provenance": "56978f45-3179-4749-9c42-6ff1d99aadaf",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cat=concepts(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "consensus_10",
+        "version": 1,
+        "summary": "Click consensus {count} on pages",
+        "context": {
+          "intent": "Click consensus {count} on pages",
+          "page": "All pages",
+          "control": "consensus 10",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=consensus(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^consensus \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.consensus_count",
+      "source": "traces",
+      "provenance": "ccd9d6d1-84b3-4b38-8169-b370b3991a06",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=consensus(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "database_13",
+        "version": 1,
+        "summary": "Click database {count} on pages",
+        "context": {
+          "intent": "Click database {count} on pages",
+          "page": "All pages",
+          "control": "database 13",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=database(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^database \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.database_count",
+      "source": "traces",
+      "provenance": "3493b988-b927-44c4-a0d9-19333e3b34d7",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=database(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "distributed_16",
+        "version": 1,
+        "summary": "Click distributed {count} on pages",
+        "context": {
+          "intent": "Click distributed {count} on pages",
+          "page": "All pages",
+          "control": "distributed 16",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=distributed(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^distributed \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.distributed_count",
+      "source": "traces",
+      "provenance": "4816a29f-1377-4424-a9ae-6673908e4b42",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=distributed(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "entities_10",
+        "version": 1,
+        "summary": "Click ENTITIES {count} on pages",
+        "context": {
+          "intent": "Click ENTITIES {count} on pages",
+          "page": "All pages",
+          "control": "ENTITIES 10",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cat=entities(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^ENTITIES \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.entities_count",
+      "source": "traces",
+      "provenance": "0e767d24-4b5e-4fab-8c6b-2a853a6aaf2d",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cat=entities(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "inbox_2",
+        "version": 1,
+        "summary": "Click INBOX {count} on pages",
+        "context": {
+          "intent": "Click INBOX {count} on pages",
+          "page": "All pages",
+          "control": "INBOX 2",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cat=inbox(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^INBOX \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.inbox_count",
+      "source": "traces",
+      "provenance": "c6965301-448a-496b-b107-6514d18f9952",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cat=inbox(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "next",
+        "version": 1,
+        "summary": "Click NEXT on pages",
+        "context": {
+          "intent": "Click NEXT on pages",
+          "page": "All pages",
+          "control": "NEXT",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cursor=100(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name": "NEXT",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.next",
+      "source": "traces",
+      "provenance": "3f3faca8-b6d0-4856-8cad-c134d27441b8",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cursor=100(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "paper_2",
+        "version": 1,
+        "summary": "Click paper {count} on pages",
+        "context": {
+          "intent": "Click paper {count} on pages",
+          "page": "All pages",
+          "control": "paper 2",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=paper(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^paper \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.paper_count",
+      "source": "traces",
+      "provenance": "5d9ebc38-88b5-49ec-b18d-c28628978186",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=paper(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "person_3",
+        "version": 1,
+        "summary": "Click person {count} on pages",
+        "context": {
+          "intent": "Click person {count} on pages",
+          "page": "All pages",
+          "control": "person 3",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=person(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^person \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.person_count",
+      "source": "traces",
+      "provenance": "e3b76ffe-a925-4638-88e8-1388c0701e25",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=person(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "sources_2",
+        "version": 1,
+        "summary": "Click SOURCES {count} on pages",
+        "context": {
+          "intent": "Click SOURCES {count} on pages",
+          "page": "All pages",
+          "control": "SOURCES 2",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)cat=sources(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^SOURCES \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.sources_count",
+      "source": "traces",
+      "provenance": "810536a5-d438-4f59-906f-6495ede4f23e",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)cat=sources(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "storage_6",
+        "version": 1,
+        "summary": "Click storage {count} on pages",
+        "context": {
+          "intent": "Click storage {count} on pages",
+          "page": "All pages",
+          "control": "storage 6",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=storage(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^storage \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.storage_count",
+      "source": "traces",
+      "provenance": "aba5b9c9-f49f-434e-a5f1-85f4fed6b440",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=storage(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "streaming_1",
+        "version": 1,
+        "summary": "Click streaming {count} on pages",
+        "context": {
+          "intent": "Click streaming {count} on pages",
+          "page": "All pages",
+          "control": "streaming 1",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=streaming(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^streaming \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.streaming_count",
+      "source": "traces",
+      "provenance": "bd98b4fc-7f4d-42fc-b204-5a96f2f2e36e",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=streaming(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "todo_1",
+        "version": 1,
+        "summary": "Click todo {count} on pages",
+        "context": {
+          "intent": "Click todo {count} on pages",
+          "page": "All pages",
+          "control": "todo 1",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=todo(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^todo \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.todo_count",
+      "source": "traces",
+      "provenance": "26c0b5f0-2143-498c-a665-6605aa6fab1c",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=todo(&|$)\"}]"
+      ]
+    },
+    {
+      "op": {
+        "name": "weekly_91",
+        "version": 1,
+        "summary": "Click weekly {count} on pages",
+        "context": {
+          "intent": "Click weekly {count} on pages",
+          "page": "All pages",
+          "control": "weekly 91",
+          "observed": [
+            "goes to /pages"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "returns": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "from": [
+          "pages"
+        ],
+        "to": [
+          "pages"
+        ],
+        "post": [
+          {
+            "kind": "url",
+            "pattern": "^/pages$",
+            "search": "(^|&)tag=weekly(&|$)"
+          }
+        ],
+        "effect": "read",
+        "status": "verified",
+        "impls": [
+          {
+            "tier": "ui",
+            "steps": [
+              {
+                "do": "click",
+                "target": {
+                  "role": "button",
+                  "name_re": "^weekly \\d+$",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "extract": {
+              "kind": "none"
+            }
+          }
+        ]
+      },
+      "capability": "pages.button.weekly_count",
+      "source": "traces",
+      "provenance": "4f2626d7-a051-48ef-9ef3-212a195640b9",
+      "confidence": "medium",
+      "notes": [
+        "Inferred postconditions: [{\"kind\":\"url\",\"pattern\":\"^/pages$\",\"search\":\"(^|&)tag=weekly(&|$)\"}]"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_1",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at / has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_2",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /pages has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_3",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /inbox has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_4",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /scout has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_5",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /ask has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_6",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /sources has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_7",
+      "kind": "add_params",
+      "source": "dom",
+      "op": "clip",
+      "message": "add three parameter sets for clip (https_example_com_article) before verification"
+    },
+    {
+      "id": "task_8",
+      "kind": "add_params",
+      "source": "dom",
+      "op": "ingest",
+      "message": "add three parameter sets for ingest (combobox_0) before verification"
+    },
+    {
+      "id": "task_9",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /import has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_10",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /graph has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_11",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /integrity has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_12",
+      "kind": "add_locators",
+      "source": "dom",
+      "message": "form at /settings has no submit button; record one run with open_url to name it"
+    },
+    {
+      "id": "task_13",
+      "kind": "confirm_effect",
+      "source": "dom",
+      "op": "clip",
+      "message": "clip is a write; verify it explicitly with --verify-writes"
+    },
+    {
+      "id": "task_14",
+      "kind": "confirm_effect",
+      "source": "dom",
+      "op": "ingest",
+      "message": "ingest is a write; verify it explicitly with --verify-writes"
+    },
+    {
+      "id": "task_15",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "reset_view",
+      "message": "reset_view has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_16",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "zoom_in",
+      "message": "zoom_in has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_17",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "zoom_out",
+      "message": "zoom_out has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_18",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "discard",
+      "message": "discard has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    },
+    {
+      "id": "task_19",
+      "kind": "add_postcondition",
+      "source": "traces",
+      "op": "all_122",
+      "message": "all_122 has no postcondition, so verifying it only proves the click did not throw; add one, or set no_post if that is on purpose"
+    }
+  ],
+  "entities": {},
+  "build": {
+    "url": "http://127.0.0.1:17170",
+    "base_url": "http://127.0.0.1:17170",
+    "verify": true,
+    "verified": [
+      "open_pages",
+      "open_inbox",
+      "open_scout",
+      "open_ask",
+      "open_sources",
+      "open_import",
+      "open_graph",
+      "open_integrity",
+      "open_settings",
+      "open_page_analyses_consensus_in_practice",
+      "open_page_analyses_cp_vs_ap_databases",
+      "open_page_analyses_raft_vs_paxos",
+      "open_page_analyses",
+      "open_home",
+      "open_new",
+      "open_page_analyses_weekly_notes_index",
+      "open_page_concepts_cap_theorem",
+      "open_page_concepts_consistency_models",
+      "open_page_concepts_eventual_consistency",
+      "open_page_concepts_gossip_protocol",
+      "open_page_concepts_idempotency",
+      "open_page_concepts_leader_election",
+      "open_page_inbox_ask_about_hybrid_logical_clocks",
+      "open_page_inbox_read_the_calvin_paper",
+      "open_page_concepts_replication",
+      "open_page_concepts_vector_clocks",
+      "open_page_entities_jepsen",
+      "reset_view",
+      "zoom_in",
+      "zoom_out",
+      "discard",
+      "all_122",
+      "analyses_94",
+      "api_1",
+      "comparison_3",
+      "concepts_14",
+      "consensus_10",
+      "database_13",
+      "distributed_16",
+      "entities_10",
+      "inbox_2",
+      "next",
+      "paper_2",
+      "person_3",
+      "sources_2",
+      "storage_6",
+      "streaming_1",
+      "todo_1",
+      "weekly_91"
+    ],
+    "crawl_truncated": {
+      "limit": "max-pages",
+      "value": 10,
+      "queued": 106
+    },
+    "published": 1
+  }
+}

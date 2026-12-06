@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "read",
+  "title": "Read-only checks against the seeded wiki (runs first)",
+  "include": {
+    "globs": [
+      "read/*"
+    ]
+  },
+  "continue_on_failure": true
+}

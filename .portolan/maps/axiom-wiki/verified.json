@@ -1,0 +1,201 @@
+{
+  "ops": {
+    "open_pages": {
+      "hash": "31c0ff28f8a1cbfd",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_inbox": {
+      "hash": "97853fbab4d755f9",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_scout": {
+      "hash": "fe71277f7cf07a06",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_ask": {
+      "hash": "ad68bb0ae6541411",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_sources": {
+      "hash": "c74100b23adf5214",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_import": {
+      "hash": "13a6129e9e4be9c0",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_graph": {
+      "hash": "5d2d55ef6a1edf19",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_integrity": {
+      "hash": "c55455a0d9aaaec0",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_settings": {
+      "hash": "24176292929ba06c",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_analyses_consensus_in_practice": {
+      "hash": "8436933a4afec884",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_analyses_cp_vs_ap_databases": {
+      "hash": "0275579d5f2cb171",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_analyses_raft_vs_paxos": {
+      "hash": "90273c96e720df38",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_analyses": {
+      "hash": "c8003712d107be0c",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_home": {
+      "hash": "40dea5867f9d757f",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_new": {
+      "hash": "582a4baca3b28133",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_analyses_weekly_notes_index": {
+      "hash": "1b619de97844386a",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_cap_theorem": {
+      "hash": "8c48fd52e1bea863",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_consistency_models": {
+      "hash": "98adb1801ce0e70f",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_eventual_consistency": {
+      "hash": "57a2be261ae1136e",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_gossip_protocol": {
+      "hash": "49c116320b4f0a97",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_idempotency": {
+      "hash": "56b2d82ccc68432e",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_leader_election": {
+      "hash": "7427727974e447b7",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_inbox_ask_about_hybrid_logical_clocks": {
+      "hash": "76bf8ad152faa4d0",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_inbox_read_the_calvin_paper": {
+      "hash": "4e44a5cec30ac58f",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_replication": {
+      "hash": "296565fedca97cdf",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_concepts_vector_clocks": {
+      "hash": "fea77927ceb2f3a1",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "open_page_entities_jepsen": {
+      "hash": "15240f4e5de00151",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "reset_view": {
+      "hash": "ef08f14580b84bc2",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "zoom_in": {
+      "hash": "b100d24172ab9b0c",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "zoom_out": {
+      "hash": "2544e5473bb5054c",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "discard": {
+      "hash": "6b40d060ff096a2d",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "all_122": {
+      "hash": "802a6b00959fbe23",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "analyses_94": {
+      "hash": "27e25a2a8664d2eb",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "api_1": {
+      "hash": "7e2c910cf60c32e8",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "comparison_3": {
+      "hash": "537b40162175c145",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "concepts_14": {
+      "hash": "f7011e7804c20e0d",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "consensus_10": {
+      "hash": "7d7f17f8ac0b1324",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "database_13": {
+      "hash": "9e909877d77c00cf",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "distributed_16": {
+      "hash": "49ff6c5c22d45ef9",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "entities_10": {
+      "hash": "a239359034b9c925",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "inbox_2": {
+      "hash": "0b114294a273145c",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "next": {
+      "hash": "1023964097334a70",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "paper_2": {
+      "hash": "5c7b9e9ad77b7172",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "person_3": {
+      "hash": "8368859512c4a424",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "sources_2": {
+      "hash": "63b91567c5b621ca",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "storage_6": {
+      "hash": "81bb658f1887acf8",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "streaming_1": {
+      "hash": "4c131204a500eaca",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "todo_1": {
+      "hash": "3a68539db2a12112",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    },
+    "weekly_91": {
+      "hash": "76ae8632c0afb7e5",
+      "verified_at": "2026-12-06T10:01:47.370Z"
+    }
+  },
+  "fingerprint": "html:ce3729f57e2ceb2d"
+}

@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "id": "write/page-create-edit",
+  "title": "Create a page in the editor, edit it, and find it in the list",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/pages",
+    "/new",
+    "/edit/*",
+    "/page/*"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "page/save has no verified op yet; the editor is driven through the UI"
+  },
+  "steps": [
+    {
+      "goto": "/pages"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "link",
+        "name": "NEW PAGE"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/new$"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "TITLE"
+      },
+      "value": "E2E Created Page"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "SUMMARY"
+      },
+      "value": "Created by the end-to-end suite."
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "TAGS"
+      },
+      "value": "e2e, fixture"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "BODY"
+      },
+      "value": "## Created\n\nThis page links to [[concepts/quorum]]."
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "CREATE PAGE"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/page/entities/e2e-created-page$"
+    },
+    {
+      "await": "text",
+      "contains": "Created by the end-to-end suite."
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "link",
+        "name": "EDIT"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/edit/entities/e2e-created-page$"
+    },
+    {
+      "await": "value",
+      "target": {
+        "role": "textbox",
+        "name": "TITLE"
+      },
+      "equals": "E2E Created Page"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "textbox",
+        "name": "BODY"
+      },
+      "value": "## Edited\n\nNow it mentions [[concepts/paxos]] instead."
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "SAVE CHANGES"
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/page/entities/e2e-created-page$"
+    },
+    {
+      "await": "text",
+      "contains": "Now it mentions"
+    },
+    {
+      "goto": "/pages?q=E2E%20Created"
+    },
+    {
+      "await": "text",
+      "contains": "1–1 OF 1"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "^E2E Created Page"
+      }
+    }
+  ]
+}

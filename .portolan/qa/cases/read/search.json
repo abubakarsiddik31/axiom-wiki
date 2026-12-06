@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "read/search",
+  "title": "Search page finds a seeded term as you type",
+  "suite": "read",
+  "effect": "read",
+  "status": "verified",
+  "tags": [
+    "smoke"
+  ],
+  "touches": [],
+  "routes": [
+    "/search"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/search"
+    },
+    {
+      "do": "fill",
+      "target": {
+        "role": "searchbox",
+        "name": "Search query"
+      },
+      "value": "tombstone"
+    },
+    {
+      "await": "url",
+      "pattern": "/search\\?q=tombstone"
+    },
+    {
+      "await": "text",
+      "contains": "Apache Cassandra"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "^Apache Cassandra"
+      }
+    }
+  ],
+  "fixtures": [],
+  "verifiedAt": "2026-12-06T10:46:19.284Z",
+  "verifyRuns": 3,
+  "verifiedSha": "c842bb7842f116c4f5b5fe8b726fbcadab2a84fc7dd48b17e9e6a29d3bb7abe1"
+}

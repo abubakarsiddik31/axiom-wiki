@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "write/revisit-page-control",
+  "title": "A page can be scheduled from its own page, paused and switched off",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/page/entities/spanner"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "revisit/enroll, revisit/pause and revisit/unenroll have no verified ops yet"
+  },
+  "steps": [
+    {
+      "goto": "/page/entities/spanner"
+    },
+    {
+      "await": "text",
+      "contains": "Not scheduled."
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "REMIND ME TOMORROW"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "next look"
+    },
+    {
+      "await": "text",
+      "contains": "1 day"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "PAUSE",
+        "ctx": "Revisit"
+      }
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "button",
+        "name": "RESUME",
+        "ctx": "Revisit"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "STOP REMINDING ME"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "Not scheduled."
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "button",
+        "name": "REMIND ME TOMORROW"
+      }
+    },
+    {
+      "absent": {
+        "role": "button",
+        "name": "STOP REMINDING ME"
+      }
+    }
+  ]
+}

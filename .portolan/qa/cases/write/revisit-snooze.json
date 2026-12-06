@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "write/revisit-snooze",
+  "title": "Snoozing a card for three days takes it off the queue",
+  "suite": "write",
+  "effect": "write",
+  "status": "draft",
+  "routes": [
+    "/revisit"
+  ],
+  "map": {
+    "site": "axiom-wiki",
+    "pending": "revisit/snooze has no verified op yet"
+  },
+  "steps": [
+    {
+      "goto": "/revisit"
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "In Search of an Understandable Consensus Algorithm"
+      }
+    },
+    {
+      "do": "select",
+      "target": {
+        "role": "combobox",
+        "name": "Snooze for"
+      },
+      "value": "3"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "button",
+        "name": "SNOOZE S"
+      }
+    },
+    {
+      "await": "text",
+      "contains": "In Search of an Understandable Consensus Algorithm: snoozed in 3 days."
+    },
+    {
+      "await": "visible",
+      "target": {
+        "role": "heading",
+        "name": "Dynamo: Amazon's Highly Available Key-value Store"
+      }
+    }
+  ],
+  "expect": [
+    {
+      "text": {
+        "contains": "4 DUE"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name": "Revisit 4"
+      }
+    },
+    {
+      "visible": {
+        "role": "link",
+        "name_re": "In Search of an Understandable Consensus Algorithm in 3 days · every 1d$",
+        "ctx": "Coming up"
+      }
+    }
+  ]
+}

@@ -21,7 +21,7 @@ The frontend lives in `apps/web` (Vite + React + TypeScript + Tailwind) and ship
 - **Pages** — every page, filterable by category, tag, or text, with paging and a recently-updated sort.
 - **Page view** — rendered Markdown with frontmatter (tags, sources, updatedAt), rewritten wiki-links, citation pills, and three link panels: **Linked from** (what links here), **Mentions, not links** (unlinked mentions with one-click linking), and **Related** (shared tags, links, and sources).
 - **Page authoring** — create and edit pages in the browser with a Markdown editor and server-rendered preview; rename (rewriting every inbound link), merge duplicates, and delete.
-- **History** — per-page commit log with unified diffs and one-click restore. Every page write is committed, so changes are auditable and reversible.
+- **History** — per-page commit log with unified diffs and one-click restore. Every page write is committed, so changes are auditable and reversible. A deleted page's history stays reachable at `/history/<category>/<slug>` (the not-found screen links to it); pick the commit before the deletion and restore it.
 - **Search** — the same hybrid search the CLI uses (lexical + semantic when embeddings are enabled), with section badges and highlighted snippets.
 - **Graph** — the page link graph with zoom, pan, and clickable nodes; orphan pages are dashed and dead links are listed alongside.
 - **Inbox** — one-line capture with an optional title and tags, then triage: **Promote** into a real category (a rename that rewrites links) or **Merge** into an existing page. A nav badge shows what is waiting.

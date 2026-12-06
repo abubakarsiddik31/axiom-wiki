@@ -106,3 +106,7 @@ YouTube throttles subtitle requests (HTTP 429) when many are made in a short win
 - Videos with no subtitles (and no auto-generated track) cannot be ingested — there is no speech-to-text fallback.
 - A multi-hour video can exceed the model's context window. Prefer shorter videos, or a model with a larger window.
 - Playlist parameters are ignored on purpose: one URL ingests one video.
+
+## Size and network limits
+
+A clip reads at most **25 MB** per URL and follows at most five redirects. From the command line, `clip` fetches whatever address you give it, including `localhost` and internal hosts. URLs that arrive over the network — the web UI, bulk `import`, and Scout shares — are refused when they resolve to a loopback, private, or link-local address, and every redirect hop is checked again.

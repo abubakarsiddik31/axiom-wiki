@@ -56,6 +56,8 @@ export interface IngestRequest {
   lang?: string
   /** Extra framing passed to the ingest prompt. */
   context?: string
+  /** Refuse to clip URLs on private/loopback networks (set for network-originated requests). */
+  restrictNetwork?: boolean
 }
 
 export interface IngestHooks {
@@ -212,6 +214,7 @@ export async function ingest(
       const clipped = await clipUrl(url, config.rawDir, {
         lang: request.lang,
         onStatus: (line) => status(line),
+        restrictNetwork: request.restrictNetwork,
       })
       abortIfNeeded(signal)
       status(`${clipped.reused ? 'Already saved' : 'Saved'}: ${clipped.filename}`)

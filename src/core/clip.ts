@@ -1,4 +1,6 @@
+import dns from 'dns/promises'
 import fs from 'fs'
+import net from 'net'
 import path from 'path'
 import { JSDOM } from 'jsdom'
 import { Readability } from '@mozilla/readability'
@@ -22,6 +24,94 @@ export interface ClipOptions {
   lang?: string
   /** Progress callback (transcript download, one-time yt-dlp install, retry waits). */
   onStatus?: (message: string) => void
+  /**
+   * Refuse hosts that resolve to loopback, private, or link-local addresses
+   * (also re-checked on every redirect). Set for URLs that arrive over the
+   * network (web UI, Scout, bulk import); the CLI clips whatever the user types.
+   */
+  restrictNetwork?: boolean
+}
+
+/** Largest response a clip will read into memory. */
+export const MAX_CLIP_BYTES = 25 * 1024 * 1024
+const MAX_REDIRECTS = 5
+
+function isPrivateIPv4(ip: string): boolean {
+  const [a, b] = ip.split('.').map(Number) as [number, number]
+  return (
+    a === 0 || a === 10 || a === 127 || a >= 224 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 192 && b === 0) ||
+    (a === 198 && (b === 18 || b === 19))
+  )
+}
+
+export function isPrivateAddress(address: string): boolean {
+  const ip = address.replace(/^\[|\]$/g, '').toLowerCase()
+  if (net.isIPv4(ip)) return isPrivateIPv4(ip)
+  if (net.isIPv6(ip)) {
+    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(ip)
+    if (mapped) return isPrivateIPv4(mapped[1]!)
+    return ip === '::' || ip === '::1' || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip)
+  }
+  return false
+}
+
+async function assertPublicHost(url: URL): Promise<void> {
+  const host = url.hostname.replace(/^\[|\]$/g, '')
+  if (host.toLowerCase() === 'localhost' || host.toLowerCase().endsWith('.localhost')) {
+    throw new Error(`Refusing to fetch a local address: ${url.hostname}`)
+  }
+  const addresses = net.isIP(host)
+    ? [host]
+    : (await dns.lookup(host, { all: true })).map((entry) => entry.address)
+  if (addresses.some(isPrivateAddress)) {
+    throw new Error(`Refusing to fetch a private-network address: ${url.hostname}`)
+  }
+}
+
+/** fetch() that follows redirects itself so every hop can be validated. */
+async function guardedFetch(
+  url: string,
+  init: RequestInit,
+  restrictNetwork: boolean,
+): Promise<Response> {
+  let current = url
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const parsed = new URL(current)
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error(`Unsupported URL scheme: ${parsed.protocol}`)
+    }
+    if (restrictNetwork) await assertPublicHost(parsed)
+    const res = await fetch(current, { ...init, redirect: 'manual' })
+    const location = res.headers.get('location')
+    if (res.status >= 300 && res.status < 400 && location) {
+      current = new URL(location, current).toString()
+      continue
+    }
+    return res
+  }
+  throw new Error(`Too many redirects: ${url}`)
+}
+
+/** Reads a response body, failing instead of buffering past `limit` bytes. */
+async function readCapped(res: Response, limit = MAX_CLIP_BYTES): Promise<Buffer> {
+  const declared = Number(res.headers.get('content-length'))
+  if (Number.isFinite(declared) && declared > limit) {
+    throw new Error(`Response too large (${declared} bytes; limit ${limit}).`)
+  }
+  if (!res.body) return Buffer.alloc(0)
+  const chunks: Buffer[] = []
+  let size = 0
+  for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
+    size += chunk.byteLength
+    if (size > limit) throw new Error(`Response too large (limit ${limit} bytes).`)
+    chunks.push(Buffer.from(chunk))
+  }
+  return Buffer.concat(chunks)
 }
 
 const IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif'])
@@ -58,16 +148,17 @@ function getUrlExt(url: string): string {
   }
 }
 
-async function checkRobots(url: string): Promise<void> {
+async function checkRobots(url: string, restrictNetwork: boolean): Promise<void> {
   const { origin, pathname } = new URL(url)
   try {
-    const res = await fetch(`${origin}/robots.txt`, {
-      headers: { 'User-Agent': 'axiom-wiki/1.0' },
-      signal: AbortSignal.timeout(5000),
-    })
+    const res = await guardedFetch(
+      `${origin}/robots.txt`,
+      { headers: { 'User-Agent': 'axiom-wiki/1.0' }, signal: AbortSignal.timeout(5000) },
+      restrictNetwork,
+    )
     if (!res.ok) return
 
-    const text = await res.text()
+    const text = (await readCapped(res, 512 * 1024)).toString('utf-8')
     const lines = text.split('\n').map((l) => l.trim())
     let applicable = false
 
@@ -165,18 +256,22 @@ export async function clipUrl(url: string, rawDir: string, options: ClipOptions 
     return clipYouTube(url, rawDir, options)
   }
 
-  await checkRobots(url)
+  const restrictNetwork = Boolean(options.restrictNetwork)
+  await checkRobots(url, restrictNetwork)
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 10000)
 
   let res: Response
   try {
-    res = await fetch(url, {
-      headers: { 'User-Agent': 'axiom-wiki/1.0 (personal knowledge base)' },
-      signal: controller.signal,
-      redirect: 'follow',
-    })
+    res = await guardedFetch(
+      url,
+      {
+        headers: { 'User-Agent': 'axiom-wiki/1.0 (personal knowledge base)' },
+        signal: controller.signal,
+      },
+      restrictNetwork,
+    )
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       throw new Error(`Request timed out: ${url}`)
@@ -201,10 +296,10 @@ export async function clipUrl(url: string, rawDir: string, options: ClipOptions 
     const filepath = uniqueFilepath(rawDir, filename)
     fs.mkdirSync(rawDir, { recursive: true })
 
-    const buffer = await res.arrayBuffer()
-    fs.writeFileSync(filepath, Buffer.from(buffer))
+    const buffer = await readCapped(res)
+    fs.writeFileSync(filepath, buffer)
 
-    return { filepath, filename: path.basename(filepath), title: hostname, type: 'pdf', sizeBytes: buffer.byteLength }
+    return { filepath, filename: path.basename(filepath), title: hostname, type: 'pdf', sizeBytes: buffer.length }
   }
 
   // ── Image ────────────────────────────────────────────────────────────────
@@ -215,14 +310,14 @@ export async function clipUrl(url: string, rawDir: string, options: ClipOptions 
     const filepath = uniqueFilepath(rawDir, filename)
     fs.mkdirSync(rawDir, { recursive: true })
 
-    const buffer = await res.arrayBuffer()
-    fs.writeFileSync(filepath, Buffer.from(buffer))
+    const buffer = await readCapped(res)
+    fs.writeFileSync(filepath, buffer)
 
-    return { filepath, filename: path.basename(filepath), title: hostname, type: 'image', sizeBytes: buffer.byteLength }
+    return { filepath, filename: path.basename(filepath), title: hostname, type: 'image', sizeBytes: buffer.length }
   }
 
   // ── HTML article ─────────────────────────────────────────────────────────
-  const html = await res.text()
+  const html = (await readCapped(res)).toString('utf-8')
   let markdown: string
   let articleTitle: string
 

@@ -141,3 +141,18 @@ pnpm dev:web
 ```
 
 Build the frontend with `pnpm build:web` (outputs to `dist/web`) or build both halves with `pnpm build:all`. If `dist/web` is missing when `serve` starts, the server falls back to the legacy server-rendered pages so the command still works from a source checkout.
+
+## Security model
+
+`serve` is meant for your own machine. These protections are on by default:
+
+- **Loopback only for writes.** `--allow-write` is refused unless `--host` is `127.0.0.1`, `localhost`, or `::1`.
+- **Host check.** A loopback server only answers requests addressed to `localhost`, `127.0.0.1`, or `[::1]`. A web page cannot re-point its own domain at your machine and talk to the API (DNS rebinding).
+- **Write gate.** Every write action needs the `X-Axiom-Write: 1` header and a same-origin `Origin`. The web app sends both; add the header yourself when scripting with `curl`.
+- **JSON only.** Action bodies must be sent as `Content-Type: application/json`.
+- **Sanitized HTML.** Page content is untrusted (clipped sites, LLM output, inbox captures), so rendered Markdown has scripts, event handlers, `javascript:` links, iframes, and SVG removed. Responses also carry a `Content-Security-Policy`, `X-Frame-Options: DENY`, and `X-Content-Type-Options: nosniff`.
+- **Bounded clipping.** URLs submitted over HTTP (clip, ingest, bulk import, Scout) cannot target loopback, private, or link-local addresses, and a clip reads at most 25 MB.
+
+With `--host 0.0.0.0` the server is read-only and reachable by anyone on your network; the Host check does not apply because the name clients use is not known in advance. Do not expose it to untrusted networks.
+
+`import/plan` and `import/run` accept local folder paths, because the Import page exists to bring in a vault from disk. That is why write mode is loopback-only; treat anything that can reach a write-enabled server as able to read files you can read.

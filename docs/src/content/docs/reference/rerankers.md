@@ -18,6 +18,8 @@ Axiom over-fetches candidates, reranks them, and keeps the best few before the l
 | `cohere` | `rerank-v3.5` | — | Cohere API key | Cohere |
 | `none` | — | — | — | — |
 
+The `local` backend needs the optional `@huggingface/transformers` package, which npm installs by default. If you installed with `--omit=optional`, or the native runtime could not be built on your platform, `axiom-wiki rerank --setup` says so and Ask falls back to the hybrid search order; pick `llm`, `cohere`, or `none` instead, or reinstall without `--omit=optional`.
+
 The default is the **balanced local** cross-encoder: 266 MB quantized, English, no API key, no per-query cost. It is downloaded on demand and cached under `~/.axiom/models` (override with `AXIOM_MODELS_DIR`).
 
 ## Retrieval flow

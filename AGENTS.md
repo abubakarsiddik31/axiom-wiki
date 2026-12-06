@@ -128,6 +128,17 @@ updatedAt: "YYYY-MM-DD"
 
 **LLM providers:** Google Gemini (recommended, has free tier), OpenAI, Anthropic, Ollama (local/offline). Provider is resolved in `src/agent/index.ts` using the AI SDK (`@ai-sdk/google`, `@ai-sdk/openai`, `@ai-sdk/anthropic`).
 
+## Security Conventions
+
+`serve` and `scout` accept input from the network, and wiki content is untrusted (clipped pages, LLM output, inbox captures, Scout shares). Keep these invariants when changing them:
+
+- **Never emit unsanitized HTML.** All Markdown → HTML goes through `renderMarkdown` in `src/core/markdown.ts`, which sanitizes with `sanitize-html`. Do not add another `marked.parse` or `dangerouslySetInnerHTML` path, and do not widen the allowlist to scripts, event handlers, iframes, SVG, or `javascript:`/`data:` links.
+- **URLs that arrive over the network must pass `restrictNetwork: true`** to `clipUrl` (and `IngestRequest.restrictNetwork` for ingest). It blocks loopback/private/link-local targets (re-checked per redirect) and the CLI deliberately does not set it. Clip reads are capped at `MAX_CLIP_BYTES`.
+- **Every state-changing API action belongs in `WRITE_ACTIONS`** (`src/server/actions.ts`). Action bodies must be `application/json` (`readJsonBody` enforces it), page and thread ids go through `assertPageId`/`isValidPageId`, and any value that becomes part of a file name (for example `lang`) is validated with a strict pattern.
+- **Request handlers must never throw out of the handler.** Parse URLs inside the `try`, never feed the client's `Host` header to `new URL`, and keep the `.catch` on the handler invocation in `createServer`. A loopback `serve` is created with `loopbackOnly` so non-loopback `Host` headers get 403 (DNS rebinding); keep that check in front of every route.
+- **No shell strings.** Use `execFile`/`execFileSync` with argv arrays for `git`, `yt-dlp`, and anything else that touches user-controlled text.
+- **`@huggingface/transformers` is an optional dependency**; import it only through `importTransformers()` in `rerank.ts` so a lean install degrades to a clear message instead of crashing.
+
 ## State Tracking Checklist
 
 Any code change that creates, modifies, or removes wiki content must keep these systems in sync. Forgetting one causes subtle bugs (stale state, missing log entries, broken incremental compilation).

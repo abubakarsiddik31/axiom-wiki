@@ -732,7 +732,13 @@ program
         opts.model || (resolved.provider === 'local' ? resolved.model : DEFAULT_RERANK_MODEL)
       const model = presetForKey(requested)?.id ?? requested
       console.log(`Preparing ${model}…`)
-      const result = await setupLocalReranker(model, (message) => console.log(message))
+      let result: Awaited<ReturnType<typeof setupLocalReranker>>
+      try {
+        result = await setupLocalReranker(model, (message) => console.log(message))
+      } catch (err) {
+        console.error(err instanceof Error ? err.message : String(err))
+        process.exit(1)
+      }
       if (opts.json) {
         console.log(JSON.stringify(result, null, 2))
       } else {

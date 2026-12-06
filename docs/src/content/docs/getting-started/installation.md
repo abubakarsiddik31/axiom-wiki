@@ -25,6 +25,14 @@ pnpm dlx axiom-wiki init
 
 Both `axiom-wiki` and the shorthand `axwiki` are available after install.
 
+**Lighter install.** The local reranker pulls in a native ONNX Runtime, which makes a full install about 700 MB. If you use a different reranker (or none), skip it:
+
+```bash
+npm install -g axiom-wiki --omit=optional   # about 220 MB
+```
+
+Everything works without it except the `local` reranker; see [Rerankers](/axiom-wiki/reference/rerankers/).
+
 ## From source
 
 ```bash

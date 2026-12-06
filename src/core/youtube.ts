@@ -412,7 +412,9 @@ function sleep(ms: number): Promise<void> {
 }
 
 function cachePathFor(videoId: string, lang: string): string {
-  return path.join(axiomCacheDir('youtube'), `${videoId}.${lang.toLowerCase()}.json`)
+  // `lang` can come from a web request; never let it carry path separators.
+  const safeLang = /^[A-Za-z0-9-]{1,16}$/.test(lang) ? lang.toLowerCase() : 'en'
+  return path.join(axiomCacheDir('youtube'), `${videoId}.${safeLang}.json`)
 }
 
 /** Cached transcripts are free: they cost zero requests and work offline. */

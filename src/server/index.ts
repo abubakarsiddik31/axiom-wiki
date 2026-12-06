@@ -83,6 +83,15 @@ async function handlePage(
   sendHtml(res, 200, renderWikiPage(id, data, body, backlinksFromGraph(graph, id)))
 }
 
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]'])
+
+/** True when a Host header names this machine's loopback interface (port ignored). */
+export function isLoopbackHostHeader(host: string | undefined): boolean {
+  if (!host) return false
+  const name = host.startsWith('[') ? host.slice(0, host.indexOf(']') + 1) : host.split(':')[0]!
+  return LOOPBACK_HOSTNAMES.has(name.toLowerCase())
+}
+
 export function createHandler(
   config: AxiomConfig,
   webDir: string | null = null,
@@ -92,10 +101,41 @@ export function createHandler(
     jobs?: JobManager
     watch?: WatchController
     saveConfig?: (cfg: Partial<AxiomConfig>) => void
+    /**
+     * The server is bound to a loopback address. Requests are then only served
+     * for loopback Host names, which closes DNS-rebinding: a hostile page that
+     * re-points its own domain at 127.0.0.1 still sends `Host: evil.example`.
+     */
+    loopbackOnly?: boolean
   } = {},
 ) {
   return async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
-    const url = new URL(req.url ?? '/', 'http://localhost')
+    if (options.loopbackOnly && !isLoopbackHostHeader(req.headers.host)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Forbidden: unexpected Host header.')
+      return
+    }
+
+    // Defense in depth behind the HTML sanitizer: nothing here needs inline
+    // script, plugins, framing, or a <base> override.
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "img-src 'self' data: https: http:; connect-src 'self'; object-src 'none'; " +
+        "base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    )
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('X-Frame-Options', 'DENY')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+
+    let url: URL
+    try {
+      url = new URL(req.url ?? '/', 'http://localhost')
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Bad request.')
+      return
+    }
 
     // One snapshot per request, shared by every route that needs pages/graph.
     let snapshotPromise: Promise<WikiSnapshot> | null = null
@@ -212,9 +252,14 @@ export function startServer(options: ServeOptions): Promise<http.Server> {
       jobs: jobManager,
       watch,
       saveConfig: options.saveConfig ?? setConfig,
+      loopbackOnly: loopback,
     })
     const server = http.createServer((req, res) => {
-      void handler(req, res)
+      handler(req, res).catch(() => {
+        // A request must never take the server down.
+        if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
+        res.end('Internal error.')
+      })
     })
 
     let stopped = false

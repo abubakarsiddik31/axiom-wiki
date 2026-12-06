@@ -1,4 +1,5 @@
 import { marked } from 'marked'
+import sanitizeHtml from 'sanitize-html'
 
 import { slugifyHeading } from './slug.js'
 
@@ -91,6 +92,51 @@ export function addHeadingIds(html: string): string {
   })
 }
 
+const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: [
+    ...sanitizeHtml.defaults.allowedTags,
+    'img', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'details', 'summary', 'input',
+    'cite', 'span', 'del', 'ins', 'mark', 'kbd', 'u', 'sup', 'sub',
+  ],
+  allowedAttributes: {
+    a: ['href', 'title', 'name', 'rel'],
+    img: ['src', 'alt', 'title', 'width', 'height'],
+    input: ['type', 'checked', 'disabled'],
+    code: ['class'],
+    span: ['class'],
+    cite: ['class', 'title'],
+    th: ['align', 'colspan', 'rowspan'],
+    td: ['align', 'colspan', 'rowspan'],
+    ol: ['start'],
+    details: ['open'],
+  },
+  // No `javascript:`, `vbscript:` or `data:` links. Inline `data:` images are
+  // allowed because an <img> cannot execute script.
+  allowedSchemes: ['http', 'https', 'mailto'],
+  allowedSchemesByTag: { img: ['http', 'https', 'data'] },
+  allowProtocolRelative: false,
+  // Task-list checkboxes are the only <input> marked emits.
+  exclusiveFilter: (frame) => frame.tag === 'input' && frame.attribs['type'] !== 'checkbox',
+  transformTags: {
+    a: (tagName, attribs) => {
+      const external = /^https?:/i.test(attribs['href'] ?? '')
+      return {
+        tagName,
+        attribs: external ? { ...attribs, rel: 'noopener noreferrer' } : attribs,
+      }
+    },
+  },
+}
+
+/**
+ * Wiki pages are untrusted input: clipped web content, LLM output, inbox
+ * captures and Scout shares all end up as Markdown, and Markdown allows raw
+ * HTML. Everything that leaves this module as HTML has been sanitized.
+ */
+export function sanitizeRenderedHtml(html: string): string {
+  return sanitizeHtml(html, SANITIZE_OPTIONS)
+}
+
 export function renderMarkdown(
   markdown: string,
   hrefForId: PageHrefBuilder = pageHref,
@@ -98,5 +144,6 @@ export function renderMarkdown(
   const html = marked.parse(rewriteCitations(rewriteWikiLinks(markdown, hrefForId)), {
     async: false,
   }) as string
-  return addHeadingIds(html)
+  // Sanitize first: heading ids are added afterwards and are escaped there.
+  return addHeadingIds(sanitizeRenderedHtml(html))
 }

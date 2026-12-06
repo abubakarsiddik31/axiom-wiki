@@ -846,7 +846,7 @@ export async function drainScout(
 
         if (!item.url) throw new Error('The shared link is missing.')
         status(`Fetching ${item.url}…`)
-        const clipped = await clipUrl(item.url, config.rawDir, { onStatus: status })
+        const clipped = await clipUrl(item.url, config.rawDir, { onStatus: status, restrictNetwork: true })
 
         if (options.ingest === false) {
           const outcome: ScoutResult = {

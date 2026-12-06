@@ -26,7 +26,7 @@ export async function autoCommit(wikiDir: string, message: string): Promise<bool
     if (!status.trim()) return false
 
     execSync('git add .', { cwd: wikiDir })
-    execSync(`git commit -m "${message.replace(/"/g, '\\"')}"`, { cwd: wikiDir })
+    execFileSync('git', ['commit', '-m', message], { cwd: wikiDir })
     return true
   } catch (err) {
     process.stderr.write(`[axiom git] Auto-commit failed: ${err}\n`)

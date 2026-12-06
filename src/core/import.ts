@@ -715,7 +715,7 @@ export async function runImport(
       }
 
       status(`Clipping ${item.source}…`)
-      const clipped = await clipUrl(item.source, config.rawDir, { onStatus: status })
+      const clipped = await clipUrl(item.source, config.rawDir, { onStatus: status, restrictNetwork: true })
       abortIfNeeded(signal)
       ledger.urls[item.source] = { filename: clipped.filename, at: new Date().toISOString() }
       ledgerDirty = true

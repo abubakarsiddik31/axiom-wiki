@@ -30,7 +30,17 @@ jobs:
       - name: Build
         run: pnpm build:all
 
+      - name: Test
+        run: pnpm test
+
+      # Pre-releases (0.9.3-rc.1) go to the `next` dist-tag so `latest` is
+      # never moved by a release candidate.
       - name: Publish
-        run: npm publish --access public
+        run: |
+          if node -e "process.exit(require('./package.json').version.includes('-') ? 0 : 1)"; then
+            npm publish --access public --tag next
+          else
+            npm publish --access public
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

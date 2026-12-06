@@ -88,7 +88,11 @@ export class ScoutRunner {
     const token = scoutToken(this.config.wikiDir)
 
     this.server = http.createServer((req, res) => {
-      void this.handle(req, res, token)
+      this.handle(req, res, token).catch(() => {
+        // A malformed request must never take the always-on listener down.
+        if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
+        res.end('Internal error.')
+      })
     })
 
     await new Promise<void>((resolve, reject) => {
@@ -186,7 +190,15 @@ export class ScoutRunner {
   }
 
   private async handle(req: http.IncomingMessage, res: http.ServerResponse, token: string): Promise<void> {
-    const url = new URL(req.url ?? '/', `http://${req.headers.host ?? '127.0.0.1'}`)
+    let url: URL
+    try {
+      // Fixed base: the client-controlled Host header must not reach the parser.
+      url = new URL(req.url ?? '/', 'http://localhost')
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+      res.end('Bad request.')
+      return
+    }
     const send = (status: number, body: unknown) => {
       const payload = JSON.stringify(body, null, 2)
       res.writeHead(status, {

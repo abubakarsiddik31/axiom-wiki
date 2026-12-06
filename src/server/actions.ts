@@ -156,6 +156,11 @@ export async function readJsonBody(req: http.IncomingMessage): Promise<Record<st
     chunks.push(buf)
   }
   if (size === 0) return {}
+  // A cross-site form or fetch can only send "simple" content types without a
+  // CORS preflight, so requiring JSON keeps third-party pages out of every action.
+  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
+    throw new BadRequestError('Content-Type must be application/json.')
+  }
   let parsed: unknown
   try {
     parsed = JSON.parse(Buffer.concat(chunks).toString('utf-8'))
@@ -202,6 +207,15 @@ function stringArrayField(body: Record<string, unknown>, key: string): string[] 
 
 function isUrl(value: string): boolean {
   return /^https?:\/\//i.test(value)
+}
+
+/** Subtitle language codes are used in cache file names, so keep them boring. */
+function assertLang(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined
+  if (!/^[A-Za-z0-9-]{1,16}$/.test(value)) {
+    throw new BadRequestError('“lang” must be a language code such as en or pt-BR.')
+  }
+  return value
 }
 
 function assertUrl(value: string): string {
@@ -361,8 +375,9 @@ export async function handleAction(
     const request: IngestRequest = {
       all,
       reingest: boolField(body, 'reingest'),
-      lang: stringField(body, 'lang'),
+      lang: assertLang(stringField(body, 'lang')),
       context: stringField(body, 'context'),
+      restrictNetwork: true,
     }
     if (file) request.file = isUrl(file) ? assertUrl(file) : resolveRawPath(config, file)
 
@@ -378,7 +393,7 @@ export async function handleAction(
 
   if (action === 'clip') {
     const url = assertUrl(stringField(body, 'url') ?? '')
-    const lang = stringField(body, 'lang')
+    const lang = assertLang(stringField(body, 'lang'))
     const shouldIngest = boolField(body, 'ingest') ?? true
     const busy = shouldIngest ? requireLock(config) : null
     if (busy) return busy
@@ -386,7 +401,7 @@ export async function handleAction(
     const job = manager.create('clip')
     manager.start(job.id, async ({ log, signal }) => {
       log(`Clipping ${url}…`)
-      const clipped = await clipUrl(url, config.rawDir, { lang, onStatus: log })
+      const clipped = await clipUrl(url, config.rawDir, { lang, onStatus: log, restrictNetwork: true })
       log(`${clipped.reused ? 'Already saved' : 'Saved'}: ${clipped.filename}`)
       if (!shouldIngest) return { clip: clipped }
       const result = await ingest(config, { file: clipped.filename }, { onStatus: log, signal })

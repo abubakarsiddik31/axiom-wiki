@@ -197,6 +197,26 @@ export function localModelStatus(model: string): { ready: boolean; path: string 
   return found ? { ready: true, path: found } : { ready: false, path: candidates[0]! }
 }
 
+/**
+ * `@huggingface/transformers` is an optional dependency (it brings a native
+ * ONNX runtime). Installs with `--omit=optional`, or platforms where the native
+ * binary cannot be built, still work: only the local reranker is unavailable.
+ */
+async function importTransformers(): Promise<typeof import('@huggingface/transformers')> {
+  try {
+    return await import('@huggingface/transformers')
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code
+    if (code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND') {
+      throw new Error(
+        'The local reranker runtime (@huggingface/transformers) is not installed. ' +
+          'Reinstall axiom-wiki without --omit=optional, or choose the llm, cohere, or none reranker.',
+      )
+    }
+    throw err
+  }
+}
+
 interface LoadedLocal {
   model: string
   tokenizer: unknown
@@ -224,9 +244,7 @@ async function loadLocalModel(
 
   const promise = (async () => {
     options.onStatus?.(`Loading reranker model ${model} (${status.ready ? 'cached' : 'first download'})…`)
-    const { env, AutoTokenizer, AutoModelForSequenceClassification } = await import(
-      '@huggingface/transformers'
-    )
+    const { env, AutoTokenizer, AutoModelForSequenceClassification } = await importTransformers()
     env.cacheDir = cacheDir
     env.allowRemoteModels = true
     env.allowLocalModels = true

@@ -27,6 +27,7 @@ import {
   type ScoutDrainResult,
   type ScoutItem,
 } from './scout.js'
+import { contentFromBody } from './scout-content.js'
 
 /**
  * The always-on side of Scout: a tiny HTTP listener for share sheets, curl,
@@ -89,6 +90,10 @@ function lanAddress(): string | null {
 }
 
 const MAX_BODY_BYTES = 1_000_000
+/** `POST /share` may carry a transcript or an article body from a browser extension. */
+export const MAX_SHARE_BODY_BYTES = 8 * 1024 * 1024
+/** An oversized body is read and discarded up to this much beyond its limit so the 400 can be delivered. */
+const OVERFLOW_DRAIN_BYTES = 16 * 1024 * 1024
 /** Most ids one `GET /queue?ids=` call answers for. */
 export const MAX_QUEUE_IDS = 50
 const ITEM_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
@@ -291,6 +296,7 @@ export class ScoutRunner {
         '',
         'POST /share   {"url": "https://…", "tags": ["read-later"], "note": "why" }',
         '              optional: "title", "capturedAt" (ISO), "anchor": {"kind":"time","seconds":754}',
+        '              optional: "content": {"kind":"transcript"|"article", "segments":[{"startMs":0,"text":"…"}], "markdown":"…"}',
         'POST /text    {"text": "a pasted thread #tag @scout"}',
         'GET  /queue?token=…            (&ids=a,b,c for just those items)',
         'GET  /items/:id',
@@ -404,7 +410,7 @@ export class ScoutRunner {
     if (req.method === 'POST' && (url.pathname === '/share' || url.pathname === '/text')) {
       let body: Record<string, unknown>
       try {
-        body = await readBody(req)
+        body = await readBody(req, url.pathname === '/share' ? MAX_SHARE_BODY_BYTES : MAX_BODY_BYTES)
       } catch (err) {
         send(400, { error: err instanceof Error ? err.message : String(err) })
         return
@@ -412,6 +418,9 @@ export class ScoutRunner {
 
       try {
         const meta = shareMetaFromBody(body)
+        // Only /share takes client-supplied content; /text ignores the field.
+        const content = url.pathname === '/share' ? contentFromBody(body) : undefined
+        const contentInput = content ? { content } : {}
         const input =
           url.pathname === '/text'
             ? { text: stringField(body, 'text'), tags: tagField(body['tags']), note: stringField(body, 'note'), source: 'text', ...meta }
@@ -422,6 +431,7 @@ export class ScoutRunner {
                 note: stringField(body, 'note'),
                 source: 'share',
                 ...meta,
+                ...contentInput,
               }
         const outcome = queueShare(this.config.wikiDir, input)
         send(202, {
@@ -489,15 +499,24 @@ function tagField(value: unknown): string[] {
   return []
 }
 
-async function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+async function readBody(req: http.IncomingMessage, limit = MAX_BODY_BYTES): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = []
   let total = 0
+  let tooLarge = false
   for await (const chunk of req) {
     const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
     total += buffer.length
-    if (total > MAX_BODY_BYTES) throw new Error('Body is too large (limit 1 MB).')
-    chunks.push(buffer)
+    if (total > limit) {
+      // Keep reading (and dropping) a little further: stopping at once would
+      // reset the connection and the client would never see the 400.
+      tooLarge = true
+      chunks.length = 0
+      if (total > limit + OVERFLOW_DRAIN_BYTES) break
+      continue
+    }
+    if (!tooLarge) chunks.push(buffer)
   }
+  if (tooLarge) throw new Error(`Body is too large (limit ${Math.round(limit / (1024 * 1024) * 10) / 10} MB).`)
   const raw = Buffer.concat(chunks).toString('utf-8').trim()
   if (!raw) return {}
 

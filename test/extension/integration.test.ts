@@ -10,7 +10,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 const control = vi.hoisted(() => ({ failures: new Set<string>() }))
 
 vi.mock('../../src/agent/index.js', () => ({ createAxiomAgent: vi.fn() }))
-vi.mock('../../src/core/clip.js', () => ({
+// Only the network fetch is stubbed. The raw-file helpers the client-content
+// path uses (naming, transcript reuse) stay real.
+vi.mock('../../src/core/clip.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/core/clip.js')>()),
   clipUrl: vi.fn(async (url: string) => {
     if (control.failures.has(url)) throw new Error(`could not fetch ${url}`)
     return { filename: 'clipped.md', title: `Clipped ${url}`, reused: false }

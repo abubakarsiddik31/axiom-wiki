@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "read/revisit-nav-badge",
+  "title": "The nav shows how many pages are due for revisit",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "link",
+        "name": "Revisit 5"
+      }
+    }
+  ],
+  "fixtures": []
+}

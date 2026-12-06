@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "id": "read/revisit-overview-card",
+  "title": "The overview card for due pages opens the Revisit page",
+  "suite": "read",
+  "effect": "read",
+  "status": "draft",
+  "tags": [],
+  "touches": [],
+  "routes": [
+    "/",
+    "/revisit"
+  ],
+  "setup": [],
+  "steps": [
+    {
+      "goto": "/"
+    },
+    {
+      "await": "text",
+      "contains": "5 pages waiting for another look"
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "link",
+        "name": "5 pages due for revisit. Start revisiting."
+      }
+    },
+    {
+      "await": "url",
+      "pattern": "/revisit$"
+    }
+  ],
+  "expect": [
+    {
+      "visible": {
+        "role": "heading",
+        "name": "Revisit"
+      }
+    },
+    {
+      "text": {
+        "contains": "5 DUE"
+      }
+    }
+  ],
+  "fixtures": []
+}

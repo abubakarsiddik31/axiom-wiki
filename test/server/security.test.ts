@@ -163,8 +163,9 @@ describe('Scout listener hardening', () => {
   })
 
   it('survives a malformed Host header and a malformed target', async () => {
+    // A loopback listener only answers loopback Host names, so this is refused, not crashed on.
     const badHost = await rawRequest(info.port, { path: '/healthz', headers: { Host: 'exa mple' } })
-    expect(badHost.status).toBe(200)
+    expect(badHost.status).toBe(403)
     const badTarget = await rawRequest(info.port, { path: '//' })
     expect([200, 400, 404]).toContain(badTarget.status)
     const health = await rawRequest(info.port, { path: '/healthz' })

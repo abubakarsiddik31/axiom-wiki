@@ -114,6 +114,13 @@ A failed clip or ingest is marked `failed` with the error, never silently droppe
 
 An item is marked `running` before its work starts. If the process is killed mid-drain, nothing ever marks it finished. The next drain, while it holds the Scout drain lock, requeues every `running` item that started more than 15 minutes ago (or has no start time) and reports `Recovered an interrupted share`. A `running` item that started more recently is left alone. The interrupted attempt still counts toward the item's attempt number.
 
+## Security notes
+
+- **Token.** Every request except `GET /` and `GET /healthz` needs the token. It is checked in constant time.
+- **Host check.** When the listener is bound to a loopback address (the default), it only answers requests whose `Host` header is `127.0.0.1`, `localhost`, or `[::1]` (any port) and returns `403` for anything else. This closes DNS rebinding, where a hostile web page re-points its own domain at `127.0.0.1` to reach a local service. With `--host 0.0.0.0` the check is off, because a phone reaches the listener by its LAN address.
+- **CORS stays open.** Responses carry `Access-Control-Allow-Origin: *`. A bookmarklet or browser extension runs on whatever page you are reading, so there is no fixed origin to allow, and tightening it would break those clients. It is safe because nothing is ambient: no cookies are used, and a page without the token can queue nothing and read nothing but `/healthz`. Native clients (Shortcuts, `curl`) are not subject to CORS at all.
+- **`/healthz`.** Because any page can read it, it returns only `{ ok, name, mention, version, pending }`.
+
 ## Related
 
 - [`watch`](/commands/watch) — the older folder watcher for `raw/`.

@@ -3,6 +3,8 @@ import http from 'http'
 import os from 'os'
 
 import type { AxiomConfig } from '../config/index.js'
+import { VERSION } from '../version.js'
+import { isLoopbackBindHost, isLoopbackHostHeader } from './host-header.js'
 import {
   DEFAULT_SCOUT_PORT,
   SCOUT_DROP_DIR,
@@ -27,6 +29,20 @@ import {
  * It is deliberately not the web server. The listener stays up when the UI is
  * closed, and it can run on the LAN (`--host 0.0.0.0`) so a phone can hand it
  * a link. Every mutating request needs the token from `scout/token`.
+ *
+ * Browser-facing security:
+ * - DNS rebinding: when bound to a loopback address, only loopback Host names
+ *   (127.0.0.1, localhost, [::1], any port) are served; everything else gets
+ *   403 before any route runs. Not applied when bound to 0.0.0.0 or ::, since
+ *   a LAN listener is reached by arbitrary names (a phone uses the LAN IP).
+ * - CORS: `Access-Control-Allow-Origin: *` stays on purpose. The listener is a
+ *   target for browser-side hand-offs (a bookmarklet runs on whatever page the
+ *   user is reading, and a browser extension has the same shape), and neither
+ *   has an origin we could name in advance. It is safe here because nothing
+ *   is ambient: no cookies, and every route except /healthz needs the token in
+ *   a header or query string that a third-party page does not have. Native
+ *   callers (Shortcuts, curl) ignore CORS entirely. /healthz is therefore kept
+ *   to non-sensitive fields, since any page can read it.
  */
 
 export interface ScoutRunnerOptions {
@@ -87,7 +103,13 @@ export class ScoutRunner {
     const port = this.options.port ?? DEFAULT_SCOUT_PORT
     const token = scoutToken(this.config.wikiDir)
 
+    const loopbackOnly = isLoopbackBindHost(host)
     this.server = http.createServer((req, res) => {
+      if (loopbackOnly && !isLoopbackHostHeader(req.headers.host)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+        res.end('Forbidden: unexpected Host header.')
+        return
+      }
       this.handle(req, res, token).catch(() => {
         // A malformed request must never take the always-on listener down.
         if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
@@ -224,7 +246,8 @@ export class ScoutRunner {
 
     if (req.method === 'GET' && url.pathname === '/healthz') {
       const summary = scoutSummary(this.config.wikiDir)
-      send(200, { ok: true, name: SCOUT_NAME, mention: SCOUT_MENTION, pending: summary.pending })
+      // Readable by any web page (CORS is open), so only non-sensitive fields.
+      send(200, { ok: true, name: SCOUT_NAME, mention: SCOUT_MENTION, version: VERSION, pending: summary.pending })
       return
     }
 

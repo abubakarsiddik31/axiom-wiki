@@ -39,7 +39,7 @@
       "value": {
         "target": {
           "role": "spinbutton",
-          "name": "CARDS PER DAY"
+          "name": "CARDS AT A TIME"
         },
         "equals": "10"
       }

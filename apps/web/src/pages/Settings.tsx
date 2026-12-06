@@ -497,7 +497,7 @@ export function Settings() {
             />
             <span>Schedule captured links automatically</span>
           </label>
-          <Field label="Cards per day" htmlFor="revisit-daily-limit">
+          <Field label="Cards at a time" htmlFor="revisit-daily-limit">
             <input
               id="revisit-daily-limit"
               type="number"

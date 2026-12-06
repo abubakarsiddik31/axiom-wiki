@@ -171,7 +171,7 @@ export function Revisit() {
               {pluralize(data.dueCount, 'card')} left
             </span>
             {data.hidden > 0 ? (
-              <span title={`Today's limit is ${data.dailyLimit} cards`}>
+              <span title={`The queue shows ${data.dailyLimit} cards at a time`}>
                 {data.hidden} more held back
               </span>
             ) : null}

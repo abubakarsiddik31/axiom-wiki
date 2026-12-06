@@ -32,7 +32,6 @@ import {
 } from '../core/scout.js'
 import {
   countRevisitDue,
-  describeRevisit,
   localDate,
   planRevisit,
   readRevisitState,
@@ -148,7 +147,9 @@ async function readPagePayload(config: AxiomConfig, id: string, graph?: WikiGrap
     body,
     html: renderMarkdown(body),
     backlinks: graph ? backlinksFromGraph(graph, id) : [],
-    revisit: schedule ? { ...schedule, ...describeRevisit(schedule, localDate()) } : null,
+    // Raw state only: the payload is revalidated by file mtime, so anything that
+    // depends on today's date (overdue, due) is worked out by the client.
+    revisit: schedule,
   }
 }
 

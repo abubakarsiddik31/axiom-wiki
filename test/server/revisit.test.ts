@@ -110,7 +110,7 @@ describe('revisit API in read-only mode', () => {
     const overview = await (await fetch(`${base}/api/v1/overview`)).json()
     expect(overview.revisitDue).toBe(1)
     const pageBody = await (await fetch(`${base}/api/v1/pages/sources/later`)).json()
-    expect(pageBody.revisit).toMatchObject({ next: FUTURE, interval: 30, count: 4, status: 'upcoming' })
+    expect(pageBody.revisit).toEqual({ next: FUTURE, interval: 30, count: 4 })
     const plain = await (await fetch(`${base}/api/v1/pages/sources/plain`)).json()
     expect(plain.revisit).toBeNull()
     const broken = await (await fetch(`${base}/api/v1/pages/sources/broken`)).json()
